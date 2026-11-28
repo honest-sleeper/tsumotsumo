@@ -37,6 +37,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
 .card p{margin:6px 0;font-size:15px;line-height:1.6}
 .btn{pointer-events:auto;display:block;width:100%;margin-top:12px;font:900 20px "Zen Maru Gothic",sans-serif;padding:14px;border-radius:16px;border:4px solid var(--ink);background:var(--p1);color:#fff;box-shadow:0 5px 0 var(--ink);cursor:pointer;min-height:56px}
+.btn.b2{background:var(--p2)}.btn.b3{background:#4a9a5b}
+.link{display:block;margin:12px auto 0;background:none;border:0;color:var(--ink);font:700 15px "Zen Maru Gothic",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px;min-height:44px}
+.logv{margin:12px 0 0}.logv b{font-size:17px}.logv small{color:#7a6a5c;margin-left:6px}.logv ul{margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
 .btn.sub{background:var(--paper);color:var(--ink);font-size:16px;min-height:48px;padding:10px}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .btn:focus-visible,.rot:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
@@ -71,11 +74,29 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
 <div class="screen on" id="title"><div class="card">
   <div class="chars" id="titleChars"></div>
   <h1>ツもツも</h1>
-  <p>ふたりで交代に、白いなかまを積んでいこう。<br>落とした人の負け！</p>
-  <button class="btn" id="start">この画面で2人で遊ぶ</button>
-  <button class="btn sub" id="onlineBtn" disabled>オンラインで対戦</button>
-  <p class="note" id="onlineNote">オンラインの準備をしています…</p>
+  <p>白いなかまを積もう。落としたら負け！</p>
+  <div id="menuMain">
+    <button class="btn" id="soloBtn">ひとりで記録に挑戦</button>
+    <button class="btn b2" id="cpuBtn">CPUと対戦</button>
+    <button class="btn b3" id="onlineBtn" disabled>オンラインで対戦</button>
+    <p class="note" id="onlineNote">オンラインの準備をしています…</p>
+    <button class="link" id="start">この画面で2人で遊ぶ</button>
+  </div>
+  <div id="menuCpu" hidden>
+    <p style="font-weight:700">CPUの強さ</p>
+    <button class="btn sub" data-lv="1">よわい</button>
+    <button class="btn" data-lv="2">ふつう</button>
+    <button class="btn sub" data-lv="3">つよい</button>
+    <button class="link" id="cpuBack">もどる</button>
+  </div>
+  <button class="link" id="logBtn">更新履歴（v0.6）</button>
   <p class="credit">指で左右に動かす → はなすと落ちる<br>「回す」は押しているあいだ回る<br>PC：←→で動かす・↑を押し続けて回す・スペースで落とす</p>
+</div></div>
+
+<div class="screen" id="log"><div class="card" style="max-height:86vh;overflow:auto;text-align:left">
+  <h2 class="lt" style="text-align:center">更新履歴</h2>
+  <div id="logList"></div>
+  <button class="btn sub" id="logClose">とじる</button>
 </div></div>
 
 <div class="screen" id="lobby"><div class="card">
@@ -123,11 +144,11 @@ const CFG = {
   fadeSec: 1.5,           // BGM の切り替えにかける秒数
   settleMin: 0.6, settleQuiet: 0.5, settleMax: 7, // 止まったとみなすまでの秒数
   quietSpeed: 0.09, quietAng: 0.012,
-  friction: 1, frictionStatic: 4, density: 0.0018,
+  friction: 0.85, frictionStatic: 2.5, density: 0.0018,   // ひっかかりを少し弱く（D-18：1/4→0.85/2.5）
   rotMin: 70, rotMax: 240, rotAccel: 200, // 回す速さ（度/秒）：押した瞬間 rotMin、押し続けると rotAccel ずつ速くなり rotMax まで（D-11）
   sizes: {},              // 動物ごとの大きさの倍率（例 a3: 1.3）。絵がそろったら決める（D-13）
   airFall: 0.01,          // 落ちている間の空気抵抗（ふつうに落ちる）
-  airLanded: 0.2,         // 何かに触れたあとの空気抵抗（揺れがすぐ止まる）D-10
+  airLanded: 0.25,        // 何かに触れている間の空気抵抗（揺れがすぐ止まる）。離れたらふつうに落ちる D-16
 };
 const {Engine, Bodies, Body, Composite, Events, Vertices, Sleeping} = Matter;
 const $ = id => document.getElementById(id);
@@ -261,8 +282,8 @@ function bgmStop() {
 // ---- ゲームの状態 ----
 const G = {state: 'title', player: 0, engine: null, bodies: [], cur: null, nextA: null, bag: [],
   px: PLAT_X, angle: 0, shownAngle: 0, t: 0, quiet: 0, dropped: null, camTop: -400, best: 0, height: 0,
-  turnStart: 0, auto: false, shapes: false, loser: -1, turns: 0, mode: 'local'};
-try { G.best = +localStorage.getItem('tsumotsumo_best') || 0; } catch (e) {}
+  turnStart: 0, auto: false, shapes: false, loser: -1, turns: 0, mode: 'local', cpuLv: 2, cpuPlan: null, bestCount: 0};
+try { G.best = +localStorage.getItem('tsumotsumo_best') || 0; G.bestCount = +localStorage.getItem('tsumotsumo_bestCount') || 0; } catch (e) {}
 window.__g = G; G.cfg = CFG; G.lib = {ANIMALS, buildBody, CFG};
 
 function pickAnimal() {
@@ -277,15 +298,15 @@ function makeWorld() {
   Events.on(G.engine, 'collisionStart', ev => {
     for (const p of ev.pairs) for (const b of [p.bodyA.parent, p.bodyB.parent]) {
       if (b.isStatic || !b.plugin || !b.plugin.a || b.plugin.landed) continue;
-      b.plugin.landed = true;                       // 触れたら揺れを止めやすくする
-      b.frictionAir = CFG.airLanded; for (const q of b.parts) q.frictionAir = CFG.airLanded;
+      b.plugin.landed = true;
       if (b === G.dropped) se('drop');
     }
   });
   G.bodies = []; G.dropped = null;
 }
-function newGame() {
-  G.mode = 'local'; makeWorld();
+function newGame(mode) {
+  G.mode = mode || G.mode || 'local'; if (G.mode === 'online') G.mode = 'local';
+  makeWorld();
   G.bag = []; G.player = 0; G.turns = 0; G.height = 0; G.loser = -1;
   $('rot').hidden = false; $('hint').textContent = '指で左右に動かして、はなすと落ちるよ';
   G.nextA = pickAnimal();
@@ -304,9 +325,14 @@ function startTurn(first) {
   G.state = 'aim'; G.turnStart = performance.now();
   $('nextImg').src = G.nextA.img;
   const c = G.player ? 'var(--p2)' : 'var(--p1)';
-  $('turnDot').style.background = c; $('turnTxt').textContent = (G.player ? '2P' : '1P') + ' の番';
-  showBanner((G.player ? '2P' : '1P') + ' の番', c);
+  const label = G.mode === 'solo' ? `${G.turns + 1} こめ` : G.mode === 'cpu' ? (G.player ? 'CPUの番' : 'あなたの番') : (G.player ? '2P' : '1P') + ' の番';
+  $('turnDot').style.background = c; $('turnTxt').textContent = label;
+  if (G.mode !== 'solo' || first) showBanner(G.mode === 'solo' ? 'スタート！' : label, c);
   if (!first) se('turn', .7);
+  const cpu = G.mode === 'cpu' && G.player === 1;
+  $('rot').hidden = cpu;
+  $('hint').textContent = cpu ? 'CPUが考えています…' : '指で左右に動かして、はなすと落ちるよ';
+  if (cpu) cpuTurn();
 }
 function spawnY() { return towerTop() - CFG.gapAbove - G.cur.radius * 0.6; }
 function drop() {
@@ -334,17 +360,28 @@ function rotStep(now, dt) {
   if (G.mode === 'online') sendAim();
   rotHold.tick += d; if (rotHold.tick >= 45) { rotHold.tick -= 45; se('rotate', .25); }
 }
-function fell(b) { return b.position.y > PLAT_TOP + 260 || b.position.x < -260 || b.position.x > CFG.worldW + 260; }
+function fell(b) { return b.bounds.min.y > PLAT_TOP + 5 || b.position.y > PLAT_TOP + 260 || b.position.x < -260 || b.position.x > CFG.worldW + 260; }
 function gameOver() {
   if (G.mode === 'online') { onlineFell(); return; }
   G.state = 'over'; G.loser = G.player;
   $('again').hidden = false; $('toTitle').textContent = 'タイトルへ'; $('overNote').textContent = '';
   se('fall'); setTimeout(() => se('win'), 650);
-  const w = 1 - G.player;
-  $('overWho').textContent = (G.player ? '2P' : '1P') + ' が落としちゃった…';
-  $('overWin').textContent = (w ? '2P' : '1P') + ' の勝ち！';
-  $('overWin').style.color = w ? 'var(--p2)' : 'var(--p1)';
-  $('overH').textContent = `高さ ${Math.round(G.height)} cm ・ ${G.turns} こ積んだ`;
+  const w = 1 - G.player, cnt = G.turns - 1;
+  if (G.mode === 'solo') {
+    const rec = cnt > G.bestCount;
+    if (rec) { G.bestCount = cnt; try { localStorage.setItem('tsumotsumo_bestCount', String(cnt)); } catch (e) {} }
+    $('overWho').textContent = rec ? '新記録！' : `これまでの記録 ${G.bestCount} こ`;
+    $('overWin').textContent = `${cnt} こ積めた！`; $('overWin').style.color = 'var(--p1)';
+    $('overH').textContent = `高さ ${Math.round(G.height)} cm`;
+  } else if (G.mode === 'cpu') {
+    $('overWho').textContent = (G.player ? 'CPU' : 'あなた') + 'が落としちゃった…';
+    $('overWin').textContent = w ? 'CPUの勝ち…' : 'あなたの勝ち！'; $('overWin').style.color = w ? 'var(--p2)' : 'var(--p1)';
+    $('overH').textContent = `CPU：${CPU_LV[G.cpuLv].name} ・ 高さ ${Math.round(G.height)} cm ・ ${cnt} こ積んだ`;
+  } else {
+    $('overWho').textContent = (G.player ? '2P' : '1P') + ' が落としちゃった…';
+    $('overWin').textContent = (w ? '2P' : '1P') + ' の勝ち！'; $('overWin').style.color = w ? 'var(--p2)' : 'var(--p1)';
+    $('overH').textContent = `高さ ${Math.round(G.height)} cm ・ ${cnt} こ積んだ`;
+  }
   setTimeout(() => { $('over').classList.add('on'); $('again').focus(); }, 1100);
 }
 function settleStep(dt) {
@@ -352,13 +389,14 @@ function settleStep(dt) {
   for (const b of G.bodies) if (fell(b)) { gameOver(); return; }
   const still = G.bodies.every(b => b.isSleeping || b.speed < CFG.quietSpeed && Math.abs(b.angularSpeed) < CFG.quietAng);
   G.quiet = still ? G.quiet + dt : 0;
-  if ((G.t > CFG.settleMin && G.quiet > CFG.settleQuiet) || G.t > CFG.settleMax) {
+  const falling = G.bodies.some(b => b.velocity.y > 1.2 && !b.isSleeping);   // まだ落ちている途中なら待つ（D-16）
+  if ((G.t > CFG.settleMin && G.quiet > CFG.settleQuiet) || (G.t > CFG.settleMax && (!falling || G.t > 15))) {
     G.height = PLAT_TOP - towerTop();
     if (G.height > G.best) { G.best = G.height; try { localStorage.setItem('tsumotsumo_best', String(Math.round(G.best))); } catch (e) {} }
     bgmStage(G.height >= CFG.stage3 ? 2 : G.height >= CFG.stage2 ? 1 : 0);
     G.dropped = null;
     if (G.mode === 'online') { onlineSettled(); return; }
-    G.player = 1 - G.player;
+    if (G.mode !== 'solo') G.player = 1 - G.player;
     startTurn(false);
   }
 }
@@ -404,16 +442,25 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowUp' || e.key === 'r') { if (!e.repeat) rotStart('key'); }
   else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); audioInit(); drop(); }
 });
-$('start').addEventListener('click', () => {
+function startMode(mode) {
   audioInit(); se('ok');
-  $('title').classList.remove('on');
+  $('title').classList.remove('on'); $('menuCpu').hidden = true; $('menuMain').hidden = false;
   for (const id of ['hud', 'next', 'ctrl']) $(id).hidden = false;
-  newGame();
-});
+  newGame(mode);
+}
+$('start').addEventListener('click', () => startMode('local'));
+$('soloBtn').addEventListener('click', () => startMode('solo'));
+$('cpuBtn').addEventListener('click', () => { audioInit(); se('ok'); $('menuMain').hidden = true; $('menuCpu').hidden = false; });
+$('cpuBack').addEventListener('click', () => { se('ok'); $('menuMain').hidden = false; $('menuCpu').hidden = true; });
+for (const b of document.querySelectorAll('[data-lv]')) b.addEventListener('click', () => { G.cpuLv = +b.dataset.lv; startMode('cpu'); });
+const LOG = [["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
+$('logList').innerHTML = LOG.map(([v, d, items]) => `<div class="logv"><b>${v}</b><small>${d}</small><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('');
+$('logBtn').addEventListener('click', () => { se('ok'); $('log').classList.add('on'); });
+$('logClose').addEventListener('click', () => { se('ok'); $('log').classList.remove('on'); });
 $('again').addEventListener('click', () => {
   se('ok');
   if (G.mode === 'online') { onlineRematch(); return; }
-  $('over').classList.remove('on'); newGame();
+  $('over').classList.remove('on'); newGame(G.mode);
 });
 function toTitle() {
   $('over').classList.remove('on'); $('lobby').classList.remove('on'); $('title').classList.add('on');
@@ -740,6 +787,81 @@ $('joinRoom').addEventListener('click', () => {
 $('codeIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('joinRoom').click(); });
 $('lobbyBack').addEventListener('click', () => { se('ok'); onlineLeave(); lobbyReset(); toTitle(); });
 
+// ---- CPU（D-17）：置き方の候補をいくつか、見えない別の世界で試してから選ぶ ----
+const CPU_LV = {
+  1: {name: 'よわい', cands: 4, err: 14},
+  2: {name: 'ふつう', cands: 10, err: 5},
+  3: {name: 'つよい', cands: 18, err: 1.5},
+};
+function touchDamp(engine, bodies) {   // 何かに触れている間だけ揺れを止める（D-16）
+  const tch = new Set();
+  for (const pr of engine.pairs.list) if (pr.isActive) { tch.add(pr.bodyA.parent.id); tch.add(pr.bodyB.parent.id); }
+  for (const b of bodies) {
+    const fa = tch.has(b.id) ? CFG.airLanded : CFG.airFall;
+    if (b.frictionAir !== fa) { b.frictionAir = fa; for (const q of b.parts) q.frictionAir = fa; }
+  }
+}
+function flatAngles(a) {   // 底が平らで広くなる向きを、よい順に
+  const out = [];
+  for (let r = 0; r < 16; r++) {
+    const ang = r * Math.PI / 8, c = Math.cos(ang), s = Math.sin(ang);
+    const pts = a.poly.map(([x, y]) => { const X = x * a.scale - a.com.x, Y = y * a.scale - a.com.y; return [X * c - Y * s, X * s + Y * c]; });
+    const lo = Math.max(...pts.map(p => p[1])), hi = Math.min(...pts.map(p => p[1]));
+    const near = pts.filter(p => p[1] > lo - 7).map(p => p[0]);
+    out.push({ang, score: (Math.max(...near) - Math.min(...near)) - 0.25 * (lo - hi)});
+  }
+  return out.sort((p, q) => q.score - p.score);
+}
+function trial(snap, top, a, x, ang) {   // 見えない世界で1回ためす。点が高いほどよい
+  const eng = Engine.create({positionIterations: 8, velocityIterations: 6, enableSleeping: true});
+  Composite.add(eng.world, Bodies.rectangle(PLAT_X, PLAT_TOP + CFG.platH / 2, CFG.platW, CFG.platH, {isStatic: true, friction: CFG.friction, frictionStatic: CFG.frictionStatic}));
+  const bs = [];
+  for (const [i, bx, by, ba] of snap) {
+    const b = buildBody(ANIMALS[i]); Body.setPosition(b, {x: bx, y: by}); Body.setAngle(b, ba);
+    Composite.add(eng.world, b); Sleeping.set(b, true); bs.push(b);
+  }
+  const nb = buildBody(a); Body.setPosition(nb, {x, y: top - CFG.gapAbove - a.radius * 0.6}); Body.setAngle(nb, ang);
+  Composite.add(eng.world, nb); bs.push(nb);
+  for (let k = 0; k < 110; k++) {
+    Engine.update(eng, 1000 / 60); touchDamp(eng, bs);
+    if (bs.some(b => b.bounds.min.y > PLAT_TOP + 5 || b.position.y > PLAT_TOP + 260)) return -1e6;
+  }
+  let move = 0;
+  snap.forEach(([, bx, by, ba], k) => { const b = bs[k]; move += Math.hypot(b.position.x - bx, b.position.y - by) + 30 * Math.abs(b.angle - ba); });
+  return -move - 3 * nb.speed - 0.02 * Math.abs(x - PLAT_X);
+}
+function cpuTurn() {
+  G.state = 'cpu'; G.turnStart = performance.now();
+  const lv = CPU_LV[G.cpuLv] || CPU_LV[2], a = G.cur;
+  const snap = G.bodies.map(b => [b.plugin.a.idx, b.position.x, b.position.y, b.angle]);
+  const top = towerTop();
+  let tx = PLAT_X, ty = 1e9; for (const b of G.bodies) if (b.bounds.min.y < ty) { ty = b.bounds.min.y; tx = b.position.x; }
+  const angs = flatAngles(a).slice(0, 4).map(o => o.ang);
+  const offs = [0, -14, 14, -28, 28, -42, 42];
+  const cands = [];
+  for (const ang of angs) for (const o of offs) cands.push({x: Math.max(40, Math.min(CFG.worldW - 40, tx + o)), ang});
+  cands.sort(() => Math.random() - .5);
+  const list = [{x: tx, ang: angs[0]}, ...cands].slice(0, lv.cands);
+  let best = null, k = 0;
+  const think = () => {   // 1フレームに2つずつ考える（画面が止まらないように）
+    if (G.state !== 'cpu') return;
+    for (let n = 0; n < 2 && k < list.length; n++, k++) {
+      const c = list[k]; c.score = trial(snap, top, a, c.x, c.ang);
+      if (!best || c.score > best.score) best = c;
+    }
+    if (k < list.length) { requestAnimationFrame(think); return; }
+    const gx = best.x + (Math.random() + Math.random() + Math.random() - 1.5) * lv.err;   // 手もとのぶれ
+    G.cpuPlan = {x0: G.px, x1: Math.max(16, Math.min(CFG.worldW - 16, gx)), a0: G.angle, a1: best.ang + (Math.random() - .5) * lv.err * 0.004, t0: performance.now()};
+  };
+  requestAnimationFrame(think);
+}
+function cpuFrame(now) {
+  if (G.state !== 'cpu' || !G.cpuPlan) return;
+  const p = G.cpuPlan, k = Math.min(1, (now - p.t0) / 1100), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+  G.px = p.x0 + (p.x1 - p.x0) * e; G.angle = p.a0 + (p.a1 - p.a0) * e; G.shownAngle = G.angle;
+  if (k >= 1 && now - p.t0 > 1400) { G.cpuPlan = null; G.state = 'aim'; G.turnStart = 0; drop(); }
+}
+
 // ---- 描画 ----
 const SKY = [[0, ['#86cbe6', '#d4f0f6']], [CFG.stage2, ['#f2a36f', '#ffdca6']], [CFG.stage3, ['#23305e', '#5b4f8c']]];
 function mix(c1, c2, k) {
@@ -801,7 +923,7 @@ function draw() {
     drawAnimal(G.cur, O.aim.x, y, O.aimShown);
   }
   // つり下げている動物
-  if (G.state === 'aim' && G.cur) {
+  if ((G.state === 'aim' || G.state === 'cpu') && G.cur) {
     G.shownAngle += (G.angle - G.shownAngle) * 0.35;
     const y = spawnY();
     ctx.strokeStyle = (G.mode === 'online' ? O.seat : G.player) ? 'rgba(47,111,196,.7)' : 'rgba(224,86,58,.75)'; ctx.lineWidth = 3; ctx.setLineDash([8, 10]);
@@ -819,7 +941,7 @@ function draw() {
   }
   // 高さ表示
   const hn = G.state === 'title' ? 0 : Math.round(Math.max(0, PLAT_TOP - towerTop()));
-  $('hNow').textContent = hn + ' cm'; $('hBest').textContent = 'さいこう ' + Math.round(G.best) + ' cm';
+  $('hNow').textContent = hn + ' cm'; $('hBest').textContent = G.mode === 'solo' ? `記録 ${G.bestCount} こ` : 'さいこう ' + Math.round(G.best) + ' cm';
 }
 
 // ---- ループ ----
@@ -828,15 +950,16 @@ function loop(now) {
   const dt = Math.min(100, now - last); last = now;
   rotStep(now, dt);
   if (G.mode === 'online') onlineFrame(now);
-  if (G.engine && (G.state === 'settle' || G.state === 'aim' || G.state === 'over')) {
+  cpuFrame(now);
+  if (G.engine && (G.state === 'settle' || G.state === 'aim' || G.state === 'cpu' || G.state === 'over')) {
     acc += dt; let n = 0;
     while (acc >= STEP && n < 4) {
-      Engine.update(G.engine, STEP); acc -= STEP; n++;
+      Engine.update(G.engine, STEP); touchDamp(G.engine, G.bodies); acc -= STEP; n++;
       if (G.state === 'settle') settleStep(STEP / 1000);
     }
     if (n === 4) acc = 0;
   }
-  if (G.auto && G.state === 'aim' && now - G.turnStart > 400) {
+  if (G.auto && G.state === 'aim' && !(G.mode === 'cpu' && G.player === 1) && now - G.turnStart > 400) {
     if (!G.autoPlan) G.autoPlan = {x: PLAT_X + (Math.random() - .5) * 50, r: Math.random() * 4 | 0};
     G.px = G.autoPlan.x; G.angle = G.autoPlan.r * Math.PI / 4; G.shownAngle = G.angle; drop(); G.autoPlan = null;
   }
