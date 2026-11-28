@@ -58,6 +58,36 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
 #codeIn{flex:1;font:900 22px "Zen Maru Gothic",sans-serif;text-align:center;letter-spacing:.2em;border:4px solid var(--ink);border-radius:14px;padding:8px;background:#fff;color:var(--ink);text-transform:lowercase;min-width:0}
 .code{font:900 48px/1.1 "Zen Maru Gothic",sans-serif;letter-spacing:.18em;margin:4px 0 8px;color:var(--p1)}
 .btn:disabled{opacity:.45;cursor:default}
+/* ---- クレヨン風（D-35）---- */
+.screen{z-index:5}
+.crayon{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.5'/%3E%3C/filter%3E%3Cg transform='rotate(-24 80 80)'%3E%3Crect x='-60' y='-60' width='280' height='280' filter='url(%23n)'/%3E%3C/g%3E%3C/svg%3E");background-size:160px 160px}
+.screen.scene{background:none;justify-content:flex-start;overflow-y:auto;padding-top:max(74px,calc(env(safe-area-inset-top) + 64px))}
+.screen.scene>.cardwrap{margin:auto 0}
+.scenebg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.screen>.cardwrap{position:relative;z-index:1}
+.cardwrap{position:relative;width:min(330px,100%)}
+.cardwrap>.card{padding:16px 18px 18px}
+.cardwrap>.card{position:relative;z-index:2;width:100%;border-width:5px;border-radius:28px;box-shadow:0 7px 0 var(--ink)}
+.peek{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(58,42,32,.25))}
+.peek.front{z-index:3}
+.doodle{position:absolute;pointer-events:none;z-index:3}
+h1.logo{font:900 54px/1 "Zen Maru Gothic",sans-serif;letter-spacing:.02em;margin:4px 0 2px}
+.card p.tag{font-weight:900;font-size:15px;margin:4px 0 6px;white-space:nowrap}
+#title .credit{font-size:12px;line-height:1.5;margin-top:6px}
+#title .link{margin-top:4px;min-height:40px}
+.btn{position:relative;border-radius:999px;border-width:5px;box-shadow:0 6px 0 var(--ink);text-shadow:0 2px 0 rgba(58,42,32,.45);letter-spacing:.04em;font-size:20px;padding:12px 14px;margin-top:12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.5'/%3E%3C/filter%3E%3Cg transform='rotate(-24 80 80)'%3E%3Crect x='-60' y='-60' width='280' height='280' filter='url(%23n)'/%3E%3C/g%3E%3C/svg%3E");background-size:160px 160px;background-color:#d9553f}
+.btn.b2{background-color:#3f6fc4}.btn.b3{background-color:#4f9a5a}
+.btn.sub{background-color:var(--paper);text-shadow:none;font-size:17px}
+.link{text-decoration:underline wavy;text-decoration-thickness:2px;text-underline-offset:6px;font-weight:900;font-size:16px}
+.chars{gap:4px;margin:0}.chars img{width:42px;height:42px}
+.turn,.meter,.next,.snd,.rot,.hint{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.5'/%3E%3C/filter%3E%3Cg transform='rotate(-24 80 80)'%3E%3Crect x='-60' y='-60' width='280' height='280' filter='url(%23n)'/%3E%3C/g%3E%3C/svg%3E");background-size:160px 160px}
+.turn,.meter,.next{border-width:4px;border-radius:20px}
+.rot{border-width:5px;box-shadow:0 6px 0 var(--ink)}
+.banner{font:900 46px/1 "Zen Maru Gothic",sans-serif}
+.win{font:900 44px/1.1 "Zen Maru Gothic",sans-serif}
+.lt{font:900 30px/1.2 "Zen Maru Gothic",sans-serif}
+
 .credit{font-size:11px;color:#7a6a5c;margin-top:10px;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.banner{transition:none}}
 </style></head><body>
@@ -77,10 +107,24 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
 <div class="banner" id="banner"></div>
 <div class="viewbar" id="viewBar" hidden><span>上下にドラッグで動かせるよ</span><button class="btn" id="viewBack">結果にもどる</button></div>
 
-<div class="screen on" id="title"><div class="card">
+<div class="screen on scene" id="title"><svg class="scenebg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58aee3"/><stop offset=".62" stop-color="#bfe7f6"/></linearGradient>
+    <filter id="crayonF"><feTurbulence type="fractalNoise" baseFrequency=".015 .7" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .8 -.5" result="w"/><feComposite in="w" in2="SourceGraphic" operator="in" result="wc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="wc"/></feMerge></filter>
+    <filter id="roughF"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  </defs>
+  <g filter="url(#crayonF)">
+    <rect width="400" height="800" fill="url(#skyG)"/>
+    <path d="M0 560 Q100 548 200 556 T400 552 V800 H0Z" fill="#3b8fd2"/>
+    <path d="M0 600 Q120 590 240 598 T400 596 V800 H0Z" fill="#62b0e2"/>
+    <path d="M-20 690 Q90 610 210 672 Q300 620 420 660 V800 H-20Z" fill="#5aa469"/>
+    <path d="M-20 740 Q120 680 260 730 Q340 700 420 720 V800 H-20Z" fill="#7cc48a"/>
+  </g>
+  <g fill="#fff" opacity=".9" filter="url(#roughF)"><ellipse cx="70" cy="110" rx="46" ry="16"/><ellipse cx="100" cy="98" rx="30" ry="16"/><ellipse cx="320" cy="200" rx="40" ry="13"/><ellipse cx="345" cy="190" rx="24" ry="13"/></g>
+</svg><div class="cardwrap" id="titleWrap"><div class="card">
   <div class="chars" id="titleChars"></div>
-  <h1>ツもツも</h1>
-  <p>白いなかまを積もう。落としたら負け！</p>
+  <h1 class="logo">ツもツも</h1>
+  <p class="tag">白いなかまを積もう。落としたら負け！</p>
   <div id="menuMain">
     <button class="btn" id="soloBtn">ひとりで記録に挑戦</button>
     <button class="btn b2" id="cpuBtn">CPUと対戦</button>
@@ -93,19 +137,49 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
     <button class="btn sub" data-lv="1">よわい</button>
     <button class="btn" data-lv="2">ふつう</button>
     <button class="btn sub" data-lv="3">つよい</button>
+    <button class="btn sub" data-lv="4">めちゃつよ</button>
     <button class="link" id="cpuBack">もどる</button>
   </div>
-  <button class="link" id="logBtn">更新履歴（v1.3.1）</button>
+  <button class="link" id="logBtn">更新履歴（v1.4）</button>
   <p class="credit">指で左右に動かす → はなすと落ちる<br>「回す」は押しているあいだ回る<br>PC：←→で動かす・↑を押し続けて回す・スペースで落とす</p>
-</div></div>
+<svg class="doodle" style="left:16px;bottom:150px" width="26" height="26" viewBox="0 0 24 24"><path d="M12 2l2.8 6.4 6.9.6-5.2 4.6 1.6 6.8L12 16.9 5.9 20.4l1.6-6.8L2.3 9l6.9-.6z" fill="#ffd23f" stroke="#3a2a20" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="doodle" style="right:18px;bottom:190px" width="22" height="22" viewBox="0 0 24 24"><path d="M12 2l2.8 6.4 6.9.6-5.2 4.6 1.6 6.8L12 16.9 5.9 20.4l1.6-6.8L2.3 9l6.9-.6z" fill="#ffd23f" stroke="#3a2a20" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="doodle" style="left:26px;bottom:70px" width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l2.8 6.4 6.9.6-5.2 4.6 1.6 6.8L12 16.9 5.9 20.4l1.6-6.8L2.3 9l6.9-.6z" fill="#fff" stroke="#3a2a20" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="doodle" style="right:22px;bottom:96px;" width="26" height="26" viewBox="0 0 26 26"><path d="M13 13m0 0a2 2 0 1 1 2 2a4 4 0 1 1 -4-6a6 6 0 1 1 -2 10a8 8 0 1 1 10-12" fill="none" stroke="#3a2a20" stroke-width="2" stroke-linecap="round"/></svg><svg class="doodle" style="left:20px;bottom:212px;" width="24" height="24" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3" stroke="#3a2a20" stroke-width="2" stroke-linecap="round"/></svg>
+</div></div></div>
 
-<div class="screen" id="log"><div class="card logcard">
+<div class="screen scene" id="log"><svg class="scenebg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58aee3"/><stop offset=".62" stop-color="#bfe7f6"/></linearGradient>
+    <filter id="crayonF2"><feTurbulence type="fractalNoise" baseFrequency=".015 .7" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .8 -.5" result="w"/><feComposite in="w" in2="SourceGraphic" operator="in" result="wc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="wc"/></feMerge></filter>
+    <filter id="roughF2"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  </defs>
+  <g filter="url(#crayonF2)">
+    <rect width="400" height="800" fill="url(#skyG2)"/>
+    <path d="M0 560 Q100 548 200 556 T400 552 V800 H0Z" fill="#3b8fd2"/>
+    <path d="M0 600 Q120 590 240 598 T400 596 V800 H0Z" fill="#62b0e2"/>
+    <path d="M-20 690 Q90 610 210 672 Q300 620 420 660 V800 H-20Z" fill="#5aa469"/>
+    <path d="M-20 740 Q120 680 260 730 Q340 700 420 720 V800 H-20Z" fill="#7cc48a"/>
+  </g>
+  <g fill="#fff" opacity=".9" filter="url(#roughF2)"><ellipse cx="70" cy="110" rx="46" ry="16"/><ellipse cx="100" cy="98" rx="30" ry="16"/><ellipse cx="320" cy="200" rx="40" ry="13"/><ellipse cx="345" cy="190" rx="24" ry="13"/></g>
+</svg><div class="cardwrap"><div class="card logcard">
   <h2 class="lt" style="text-align:center">更新履歴</h2>
   <div id="logList" class="loglist"></div>
   <button class="btn sub" id="logClose">とじる</button>
-</div></div>
+</div></div></div>
 
-<div class="screen" id="lobby"><div class="card">
+<div class="screen scene" id="lobby"><svg class="scenebg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58aee3"/><stop offset=".62" stop-color="#bfe7f6"/></linearGradient>
+    <filter id="crayonF3"><feTurbulence type="fractalNoise" baseFrequency=".015 .7" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .8 -.5" result="w"/><feComposite in="w" in2="SourceGraphic" operator="in" result="wc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="wc"/></feMerge></filter>
+    <filter id="roughF3"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  </defs>
+  <g filter="url(#crayonF3)">
+    <rect width="400" height="800" fill="url(#skyG3)"/>
+    <path d="M0 560 Q100 548 200 556 T400 552 V800 H0Z" fill="#3b8fd2"/>
+    <path d="M0 600 Q120 590 240 598 T400 596 V800 H0Z" fill="#62b0e2"/>
+    <path d="M-20 690 Q90 610 210 672 Q300 620 420 660 V800 H-20Z" fill="#5aa469"/>
+    <path d="M-20 740 Q120 680 260 730 Q340 700 420 720 V800 H-20Z" fill="#7cc48a"/>
+  </g>
+  <g fill="#fff" opacity=".9" filter="url(#roughF3)"><ellipse cx="70" cy="110" rx="46" ry="16"/><ellipse cx="100" cy="98" rx="30" ry="16"/><ellipse cx="320" cy="200" rx="40" ry="13"/><ellipse cx="345" cy="190" rx="24" ry="13"/></g>
+</svg><div class="cardwrap" id="lobbyWrap"><div class="card">
   <h2 class="lt">オンラインで対戦</h2>
   <div id="lobbyMenu">
     <button class="btn" id="mkRoom">部屋をつくる</button>
@@ -118,9 +192,9 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
   </div>
   <p class="note" id="lobbyErr" role="status"></p>
   <button class="btn sub" id="lobbyBack">もどる</button>
-</div></div>
+</div></div></div>
 
-<div class="screen" id="over"><div class="card">
+<div class="screen" id="over"><div class="cardwrap" id="overWrap"><div class="card">
   <p id="overWho" style="font-weight:700"></p>
   <div class="win" id="overWin"></div>
   <p id="overH"></p>
@@ -129,7 +203,7 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
   <button class="btn sub" id="toTitle">タイトルへ</button>
   <p class="note" id="overNote"></p>
   <p class="credit">効果音：効果音ラボ／Springin' Sound Stock／自作　BGM：合成音で自作<br>物理：Matter.js（MIT License）</p>
-</div></div>
+</div></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" async onerror="var s=document.createElement('script');s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';s.async=true;document.head.appendChild(s)"></script>
@@ -159,16 +233,18 @@ const CFG = {
   freq: {a1: 2, a2: 2, a3: 2, a4: 2, a5: 1, a6: 2, a7: 2, a8: 1, a9: 2, a10: 1, a11: 1, a12: 2, a13: 2, a14: 2, a15: 1, a16: 2, a17: 1, a18: 2, a19: 1, a20: 1, a21: 2}, // 出やすさ（1=たまに 2=ふつう 3=よく）（D-27）
   airFall: 0.01,          // 落ちている間の空気抵抗（ふつうに落ちる）
   airLanded: 0.15,        // 触れている間の揺れ止め。D-16・D-22：0.3 → D-26：0.18 → D-30：0.15（少しだけ難しく）
-  posIter: 10, velIter: 8, substeps: 2, // 1コマを2回に分けて計算する（めり込み→はじき飛びを防ぐ）D-32
+  posIter: 10, velIter: 8, substeps: 3, // 1コマを3回に分けて計算する（めり込み→はじき飛びを防ぐ）D-32・D-34
+  posDampen: 0.5,         // めり込みを押し戻す強さ（Matter の標準 0.9）。弱めると、押し戻しの勢いではじかれにくい D-34
   maxW: 0.3, maxV: 30,    // ありえない速さで回る・飛ぶのをおさえる上限（安全装置）D-32
   airRest: 0.4, restV: 0.25, restW: 0.008, // ほとんど止まりかけのときの揺れ止め（D-31）
-  sleepMotion: 0.03, sleepFrames: 180, // 止まったとみなして眠らせる条件（小さいほど眠りにくい）。傾いたまま固まるのを防ぐ D-22
+  sleepMotion: 0.03, sleepFrames: 270, // 止まったとみなして眠らせる条件（小さいほど眠りにくい）。傾いたまま固まるのを防ぐ D-22
 };
 const {Engine, Bodies, Body, Composite, Events, Vertices, Sleeping} = Matter;
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const PLAT_TOP = 0, PLAT_X = CFG.worldW / 2;
 Sleeping._motionSleepThreshold = CFG.sleepMotion;
+Matter.Resolver._positionDampen = CFG.posDampen;
 
 // ---- 動物の下ごしらえ（画像と重心）----
 ANIMALS.forEach((a, i) => { a.idx = i; a.scale *= CFG.sizes[a.id] || 1; });
@@ -369,6 +445,8 @@ function spawnY() { return towerTop() - CFG.gapAbove - G.cur.radius * 0.6; }
 function drop() {
   if (G.state !== 'aim' || performance.now() - G.turnStart < 250) return;
   G.deadline = 0; lastBeep = -1;
+  G.preDrop = G.bodies.map(o => [o.plugin.a.idx, o.position.x, o.position.y, o.angle, o.velocity.x, o.velocity.y, o.angularVelocity, o.isSleeping]);
+  G.boomPrev = new Map();
   const a = G.cur, b = buildBody(a);
   b.plugin = {a, landed: false};
   Body.setPosition(b, {x: G.px, y: spawnY()});
@@ -437,6 +515,38 @@ function settleStep(dt) {
     startTurn(false);
   }
 }
+// 吹き飛び（D-34）：止まりかけの子が、何にもぶつけられていないのに急に動き出したら、その手をなかったことにする
+function boomCheck() {
+  const nb = new Map(), prev = G.boomPrev; let boom = false;
+  for (const pr of G.engine.pairs.list) if (pr.isActive) { const a = pr.bodyA.parent, b = pr.bodyB.parent;
+    if (!nb.has(a.id)) nb.set(a.id, []); if (!nb.has(b.id)) nb.set(b.id, []); nb.get(a.id).push(b); nb.get(b.id).push(a); }
+  for (const o of G.bodies) {
+    const p = prev.get(o.id);
+    if (p && G.t > 0.1 && !o.isSleeping && p[0] < 0.8 && p[1] < 0.03 && (o.speed - p[0] > 2.0 || Math.abs(o.angularVelocity) - p[1] > 0.06)
+      && !(nb.get(o.id) || []).some(q => !q.isStatic && (prev.get(q.id) || [0])[0] > 1.5)) boom = true;
+  }
+  for (const o of G.bodies) prev.set(o.id, [o.speed, Math.abs(o.angularVelocity)]);
+  return boom;
+}
+function redoTurn() {
+  G.booms = (G.booms || 0) + 1;
+  makeWorld();
+  for (const [i, x, y, a, vx, vy, w, sl] of G.preDrop) {
+    const an = ANIMALS[i], b = buildBody(an);
+    b.plugin = {a: an, landed: true};
+    Body.setPosition(b, {x, y}); Body.setAngle(b, a);
+    Composite.add(G.engine.world, b);
+    if (sl) Sleeping.set(b, true); else { Body.setVelocity(b, {x: vx, y: vy}); Body.setAngularVelocity(b, w); }
+    G.bodies.push(b);
+  }
+  G.turns--; G.dropped = null; G.angle = 0; G.shownAngle = 0; G.px = PLAT_X;
+  G.state = 'aim'; G.turnStart = performance.now();
+  showBanner('ふしぎな力！もう一度', '#ffd23f');
+  const cpu = G.mode === 'cpu' && G.player === 1;
+  G.deadline = (G.mode !== 'solo' && !cpu) ? performance.now() + CFG.turnSec * 1000 : 0;
+  if (G.mode === 'online') { pres({anim: null}); sendAim(); }
+  if (cpu) cpuTurn();
+}
 // 次の番に入ってから落ちたときは、最後に置いた人の負け
 function lateFall() {
   G.deadline = 0; rotHold = null; drag = null; G.cpuPlan = null;
@@ -500,7 +610,7 @@ $('soloBtn').addEventListener('click', () => startMode('solo'));
 $('cpuBtn').addEventListener('click', () => { audioInit(); se('ok'); $('menuMain').hidden = true; $('menuCpu').hidden = false; });
 $('cpuBack').addEventListener('click', () => { se('ok'); $('menuMain').hidden = false; $('menuCpu').hidden = true; });
 for (const b of document.querySelectorAll('[data-lv]')) b.addEventListener('click', () => { G.cpuLv = +b.dataset.lv; startMode('cpu'); });
-const LOG = [["v1.3.1", "2026-11-28", ["反転した「し」の形（かぎ）などがプルプルして吹き飛ぶのを直した（1コマを2回に分けて計算／ありえない速さをおさえる安全装置）", "更新履歴の「とじる」ボタンを、枠の下にいつも見えるように"]], ["v1.3", "2026-11-28", ["当たりの形を作り直した：絵とのずれが最大5〜6→1.4（ゲーム内の単位）に。絵と当たりの重なりは平均98%", "形を細かくした分のガタつきを、計算回数を増やす・止まりかけのゆれを止める・こまかいふるえは止まったとみなす、でおさえた", "CPUつよいは、安全な置き方の中から、相手が置きにくい（てっぺんがせまくなる）置き方を選ぶように", "オンライン対戦は、この版どうしでしか同じ部屋に入れない"]], ["v1.2", "2026-11-28", ["全体の難しさを少しだけ上げた（揺れ止め 0.18→0.15、すべりにくさ 0.7/1.5→0.65/1.3）", "重い子と軽い子の差を1.5倍に（重い子が下の子を押しつぶしやすく、軽い子はずれやすく）"]], ["v1.1", "2026-11-28", ["動物が台の外に落ちたら、その瞬間に勝負がつくように（次の番に入ってから落ちても、最後に置いた人の負け）", "塔が完全に止まるまで、次の番にしないように", "CPUを強く：形を計算して候補をしぼってから、実際に落として確かめる。ふつうは前の「つよい」以上、つよいはかなり考える"]], ["v1.0.1", "2026-11-28", ["走る子などが着地でガタガタして止まらないのを直した（当たりの形の分け方を見直し、細い切れはしを減らした）"]], ["v1.0", "2026-11-28", ["なかまが12体ふえて21体に", "21体それぞれの大きさ・重さ・出やすさを決め直した（大きくて重い「ぬし」はたまにしか出ない など）", "オンライン対戦は、この版どうしでしか同じ部屋に入れない（古い版の人は読み込み直してね）"]], ["v0.9", "2026-11-28", ["揺れを止める力を弱めて、置き方の上手さが出るように（0.3→0.18。ごまかしが効きにくい）", "揺れ止めを弱めた分、すべりにくさを少し戻した（0.7・1.5）", "重さの表示をやめた（重さのちがいはそのまま）", "URLの最後に #debug を付けると、遊びながら数字を変えて試せる"]], ["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
+const LOG = [["v1.4", "2026-11-29", ["見た目をクレヨン風にそろえた（タイトル・ゲーム中・結果・ロビー・更新履歴）。白いなかまがカードのふちから顔を出す", "CPUを強く：つよいは、見えない世界の計算を本番と同じ細かさにして、相手の次の子が置きにくくなるかまで読む（ふつうに27勝13敗）。台のはしに置きすぎない。新しく「めちゃつよ」：相手の次の一手まで実際に落として読む", "吹き飛びを21体ぜんぶで調べた（3300回落として3回）。1コマを3回に分けて計算し、めり込みの押し戻しをおだやかに", "それでも吹き飛んだら、その手は落とす前に戻して「もう一度」（勝ち負けにしない）"]], ["v1.3.1", "2026-11-28", ["反転した「し」の形（かぎ）などがプルプルして吹き飛ぶのを直した（1コマを2回に分けて計算／ありえない速さをおさえる安全装置）", "更新履歴の「とじる」ボタンを、枠の下にいつも見えるように"]], ["v1.3", "2026-11-28", ["当たりの形を作り直した：絵とのずれが最大5〜6→1.4（ゲーム内の単位）に。絵と当たりの重なりは平均98%", "形を細かくした分のガタつきを、計算回数を増やす・止まりかけのゆれを止める・こまかいふるえは止まったとみなす、でおさえた", "CPUつよいは、安全な置き方の中から、相手が置きにくい（てっぺんがせまくなる）置き方を選ぶように", "オンライン対戦は、この版どうしでしか同じ部屋に入れない"]], ["v1.2", "2026-11-28", ["全体の難しさを少しだけ上げた（揺れ止め 0.18→0.15、すべりにくさ 0.7/1.5→0.65/1.3）", "重い子と軽い子の差を1.5倍に（重い子が下の子を押しつぶしやすく、軽い子はずれやすく）"]], ["v1.1", "2026-11-28", ["動物が台の外に落ちたら、その瞬間に勝負がつくように（次の番に入ってから落ちても、最後に置いた人の負け）", "塔が完全に止まるまで、次の番にしないように", "CPUを強く：形を計算して候補をしぼってから、実際に落として確かめる。ふつうは前の「つよい」以上、つよいはかなり考える"]], ["v1.0.1", "2026-11-28", ["走る子などが着地でガタガタして止まらないのを直した（当たりの形の分け方を見直し、細い切れはしを減らした）"]], ["v1.0", "2026-11-28", ["なかまが12体ふえて21体に", "21体それぞれの大きさ・重さ・出やすさを決め直した（大きくて重い「ぬし」はたまにしか出ない など）", "オンライン対戦は、この版どうしでしか同じ部屋に入れない（古い版の人は読み込み直してね）"]], ["v0.9", "2026-11-28", ["揺れを止める力を弱めて、置き方の上手さが出るように（0.3→0.18。ごまかしが効きにくい）", "揺れ止めを弱めた分、すべりにくさを少し戻した（0.7・1.5）", "重さの表示をやめた（重さのちがいはそのまま）", "URLの最後に #debug を付けると、遊びながら数字を変えて試せる"]], ["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
 $('logList').innerHTML = LOG.map(([v, d, items]) => `<div class="logv"><b>${v}</b><small>${d}</small><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('');
 $('logBtn').addEventListener('click', () => { se('ok'); $('log').classList.add('on'); });
 $('logClose').addEventListener('click', () => { se('ok'); $('log').classList.remove('on'); });
@@ -525,6 +635,30 @@ function toTitle() {
   bgmStop(); G.state = 'title'; G.engine = null; G.bodies = []; G.mode = 'local';
 }
 $('toTitle').addEventListener('click', () => { se('ok'); if (G.mode === 'online') onlineLeave(); toTitle(); });
+// カードのふちから顔を出す子たち（D-35）。front は、カードの上に乗っている子
+const PEEKS = {
+  titleWrap: [
+    {id: 'a1', s: 'left:-8px;top:-62px;width:78px;transform:rotate(-8deg)'},
+    {id: 'a2', s: 'left:88px;top:-54px;width:118px;transform:rotate(3deg)', front: true},
+    {id: 'a18', s: 'right:-14px;top:-66px;width:96px;transform:rotate(10deg)'},
+    {id: 'a5', s: 'left:-30px;top:160px;width:64px;transform:rotate(-14deg)'},
+    {id: 'a7', s: 'right:-30px;top:270px;width:58px;transform:rotate(14deg)'},
+    {id: 'a21', s: 'right:-26px;top:420px;width:46px;transform:rotate(-8deg)'},
+  ],
+  overWrap: [
+    {id: 'a19', s: 'left:-10px;top:-60px;width:92px;transform:rotate(-6deg)'},
+    {id: 'a13', s: 'right:26px;top:-38px;width:120px;transform:rotate(2deg)', front: true},
+  ],
+  lobbyWrap: [
+    {id: 'a12', s: 'right:-8px;top:-66px;width:96px;transform:rotate(6deg)'},
+    {id: 'a17', s: 'left:-28px;top:40px;width:58px;transform:rotate(-12deg)'},
+  ],
+};
+for (const [wrap, list] of Object.entries(PEEKS)) for (const p of list) {
+  const a = ANIMALS.find(q => q.id === p.id); if (!a) continue;
+  const im = document.createElement('img'); im.src = a.img; im.alt = ''; im.className = 'peek' + (p.front ? ' front' : ''); im.style.cssText = p.s;
+  $(wrap).appendChild(im);
+}
 $('titleChars').innerHTML = ANIMALS.slice(0, 6).map(a => `<img src="${a.img}" alt="">`).join('');
 // デバッグ（URL の最後に #debug）
 if (location.hash === '#debug') $('dbg').classList.add('on');
@@ -912,7 +1046,10 @@ const CPU_LV = {
   // err：手もとのぶれ　pickTop：上位いくつから選ぶか　budget：考える時間の上限（ミリ秒。遅いスマホでも待たせすぎない）
   1: {name: 'よわい', angs: 8,  xstep: 24, verify: 2,  steps: 90,  err: 14,  pickTop: 3, budget: 400},
   2: {name: 'ふつう', angs: 16, xstep: 8,  verify: 10, steps: 220, err: 2.5, pickTop: 1, budget: 1800},
-  3: {name: 'つよい', angs: 32, xstep: 4,  verify: 26, steps: 320, err: 0.5, pickTop: 1, budget: 3500, mean: 30},   // mean：安全さをこれだけゆずって、相手に意地悪な置き方を選ぶ
+  // mean：安全さをこれだけゆずって意地悪な置き方を選ぶ　look：相手の次の子が置きにくいかまで読む　robust：上位いくつを、ずらして置いても大丈夫か確かめる
+  3: {name: 'つよい',     angs: 32, xstep: 4, verify: 26, steps: 480, err: 0.5, pickTop: 1, budget: 4000, mean: 30, look: true, fid: true},
+  // ply2：自分の上位いくつについて、相手の次の一手まで実際に落として読むか　oppTries：相手の置き方をいくつ試すか
+  4: {name: 'めちゃつよ', angs: 48, xstep: 3, verify: 30, steps: 420, err: 0.3, pickTop: 1, budget: 9000, mean: 35, look: true, fid: true, ply2: 6, oppTries: 5},
 };
 const BIN = 4, NB = Math.ceil(CFG.worldW / BIN) + 1;
 function partsOf(b) { return b.parts.length > 1 ? b.parts.slice(1) : [b]; }
@@ -945,33 +1082,47 @@ function quickScore(prof, sh, k0) {   // 形だけで見た置きやすさ（大
   let cl = Infinity, cr = -Infinity, n = 0;
   for (const [r, by] of sh.bottom) { const t = prof[k0 + r]; if (t === undefined || t === Infinity) continue; if (t - by - dy < 2.5) { const x = (k0 + r) * BIN; cl = Math.min(cl, x); cr = Math.max(cr, x); n++; } }
   const X = k0 * BIN, margin = Math.min(X - cl, cr - X);
-  return (margin > 0 ? 2 * Math.min(margin, 40) : 8 * margin) + 0.3 * (cr - cl) + 0.15 * (dy + sh.topY) + (n > 1 ? 0 : -30);
+  const edge = CFG.platW / 2 - Math.abs(X - PLAT_X);   // 台のはしに近いほど、あとで押し出されやすい
+  return (margin > 0 ? 2 * Math.min(margin, 40) : 8 * margin) + 0.3 * (cr - cl) + 0.15 * (dy + sh.topY) + (n > 1 ? 0 : -30) - (edge < 40 ? (40 - edge) * 1.0 : 0);
 }
 function trial(snap, top, a, x, ang, steps) {   // 見えない世界で1回ためす。点が高いほどよい
-  const eng = Engine.create({positionIterations: 8, velocityIterations: 6, enableSleeping: true});
+  const o = trial.opts || {};
+  const eng = Engine.create({positionIterations: o.pi || 8, velocityIterations: o.vi || 6, enableSleeping: true});
   Composite.add(eng.world, Bodies.rectangle(PLAT_X, PLAT_TOP + CFG.platH / 2, CFG.platW, CFG.platH, {isStatic: true, friction: CFG.friction, frictionStatic: CFG.frictionStatic}));
   const bs = [];
   for (const [i, bx, by, ba, vx, vy, w, sl] of snap) {
     const b = buildBody(ANIMALS[i]); Body.setPosition(b, {x: bx, y: by}); Body.setAngle(b, ba);
     Composite.add(eng.world, b);
-    if (vx === undefined || sl) Sleeping.set(b, true); else { Body.setVelocity(b, {x: vx, y: vy}); Body.setAngularVelocity(b, w); }
+    const j = trial.jiggle || 0;   // ゆさぶり：塔に小さなゆれを足して、たまたま立っているだけの置き方を見つける
+    if (j) { Body.setVelocity(b, {x: (vx || 0) + (Math.random() - .5) * j, y: vy || 0}); Body.setAngularVelocity(b, (w || 0) + (Math.random() - .5) * j * 0.01); }
+    else if (vx === undefined || sl) Sleeping.set(b, true); else { Body.setVelocity(b, {x: vx, y: vy}); Body.setAngularVelocity(b, w); }
     bs.push(b);
   }
   const nb = buildBody(a); Body.setPosition(nb, {x, y: top - CFG.gapAbove - a.radius * 0.6}); Body.setAngle(nb, ang);
   Composite.add(eng.world, nb); bs.push(nb);
   for (let k = 0; k < (steps || 110); k++) {
-    for (let ss = 0; ss < CFG.substeps; ss++) { Engine.update(eng, 1000 / 60 / CFG.substeps); touchDamp(eng, bs); }
+    const sub = o.sub || 2; for (let ss = 0; ss < sub; ss++) { Engine.update(eng, 1000 / 60 / sub); touchDamp(eng, bs); }
     capSpeed(bs); if (k % 6 === 0) wakeFloaters(eng, bs);
     if (bs.some(b => b.bounds.min.y > PLAT_TOP + 5 || b.position.y > PLAT_TOP + 260)) return -1e6;
   }
   let move = 0, still = 0;
   snap.forEach(([, bx, by, ba], k) => { const b = bs[k]; move += Math.hypot(b.position.x - bx, b.position.y - by) + 30 * Math.abs(b.angle - ba); });
   for (const b of bs) if (!b.isSleeping) still += b.speed + 20 * Math.abs(b.angularVelocity);   // まだ動いている＝あとで崩れそう
-  { const prof = towerProfile(bs); let mn = Infinity; for (const v of prof) mn = Math.min(mn, v); let w = 0; for (const v of prof) if (v <= mn + 6) w++; trial.flat = w * BIN; }   // 置いたあとのてっぺんの平らな広さ
+  { const prof = towerProfile(bs); let mn = Infinity; for (const v of prof) mn = Math.min(mn, v); let w = 0; for (const v of prof) if (v <= mn + 6) w++; trial.flat = w * BIN; trial.prof = prof; let tp = PLAT_TOP; for (const b of bs) tp = Math.min(tp, b.bounds.min.y); trial.top = tp;
+    trial.out = bs.map((b, k) => [k < snap.length ? snap[k][0] : a.idx, b.position.x, b.position.y, b.angle, b.velocity.x, b.velocity.y, b.angularVelocity, b.isSleeping]); }   // 置いたあとのてっぺんの平らな広さ
   return -move - 6 * still - 4 * nb.speed - 25 * Math.abs(nb.angularVelocity) - 0.5 * Math.abs(nb.position.x - x) - 0.02 * Math.abs(x - PLAT_X);
 }
-function* cpuThink(lvNum, a, bodies) {   // 少しずつ考える（yield のたびに画面を描く）
+function oppEase(prof, next) {   // 相手の次の子が、いちばん置きやすい場所でどれだけ置きやすいか（小さいほど相手は困る）
+  let best = -Infinity;
+  for (let i = 0; i < 12; i++) {
+    const sh = pieceShape(next, i * Math.PI / 6);
+    for (let x = PLAT_X - CFG.platW / 2 - 20; x <= PLAT_X + CFG.platW / 2 + 20; x += 8) { const q = quickScore(prof, sh, Math.round(x / BIN)); if (q !== null && q > best) best = q; }
+  }
+  return best;
+}
+function* cpuThink(lvNum, a, bodies, next) {   // 少しずつ考える（yield のたびに画面を描く）
   const lv = CPU_LV[lvNum] || CPU_LV[2];
+  trial.opts = lv.fid ? {sub: CFG.substeps, pi: CFG.posIter, vi: CFG.velIter} : {};
   const snap = bodies.map(b => [b.plugin.a.idx, b.position.x, b.position.y, b.angle, b.velocity.x, b.velocity.y, b.angularVelocity, b.isSleeping]);
   let top = PLAT_TOP; for (const b of bodies) top = Math.min(top, b.bounds.min.y);
   const prof = towerProfile(bodies);
@@ -989,22 +1140,62 @@ function* cpuThink(lvNum, a, bodies) {   // 少しずつ考える（yield のた
   if (!list.length) list.push({x: PLAT_X, ang: 0, q: 0});
   const t0 = performance.now(), done = [];
   for (const c of list) {
-    c.s = trial(snap, top, a, c.x, c.ang, lv.steps) + 0.5 * c.q; c.flat = trial.flat; done.push(c); yield;
+    c.s = trial(snap, top, a, c.x, c.ang, lv.steps) + 0.5 * c.q; c.flat = trial.flat; c.prof = trial.prof; c.out = trial.out; c.top = trial.top; done.push(c); yield;
     if (performance.now() - t0 > lv.budget && done.length >= 2) break;   // 時間切れ：ここまでで決める
   }
   done.sort((p, q) => q.s - p.s);
-  if (lv.mean && done.length > 1 && done[0].s > -1e5) {   // つよい：安全な置き方の中から、相手が置きにくい（てっぺんがせまい）ものを選ぶ
+  if (lv.ply2 && next) {   // めちゃつよ：自分の置き方ごとに、相手が次の子をいちばんうまく置いたらどうなるかまで、実際に落として読む
+    const mine = done.filter(c => c.s > -1e5).slice(0, lv.ply2);
+    for (const c of mine) {
+      if (performance.now() - t0 > lv.budget * 1.6) break;   // 時間切れ：読めたところまでで決める
+      const opts = [];
+      for (let i = 0; i < 16; i++) { const ang = i * Math.PI / 8, sh = pieceShape(next, ang);
+        for (let x = PLAT_X - CFG.platW / 2 - 20; x <= PLAT_X + CFG.platW / 2 + 20; x += 6) { const k0 = Math.round(x / BIN), q = quickScore(c.prof, sh, k0); if (q !== null) opts.push({x: k0 * BIN, ang, q}); } }
+      opts.sort((p, q) => q.q - p.q);
+      const tried = new Set(); let best = -Infinity, n = 0;
+      for (const o of opts) {
+        const key = Math.round(o.ang * 10) + ':' + Math.round(o.x / 12); if (tried.has(key)) continue; tried.add(key);
+        const r = trial(c.out, c.top, next, o.x, o.ang, lv.steps); best = Math.max(best, r); yield;
+        if (++n >= lv.oppTries || best > -1e5 && n >= 2 && best > -40) break;   // 相手に楽な置き場所が見つかったら、それ以上は読まない
+      }
+      c.opp = best;   // 相手の一番いい結果（小さいほど相手は困る。-1e6 なら相手はどこに置いても崩れる）
+    }
+    for (const c of mine) if (c.opp === undefined) c.opp = Infinity;
+    if (mine.length) { mine.sort((p, q) => p.opp - q.opp || q.s - p.s); return mine[0]; }
+  }
+  if (lv.robust) {   // めちゃつよ：上位の置き方を、手もとのぶれ＋塔の小さなゆれを入れてもう何回か試し、崩れた回数が少ないものを選ぶ
+    for (const c of done.slice(0, lv.robust)) {
+      c.fails = 0;
+      if (c.s < -1e5) continue;
+      for (let m = 0; m < (lv.samples || 2); m++) {
+        trial.jiggle = lv.jiggle || 0;
+        const s2 = trial(snap, top, a, c.x + (Math.random() - .5) * 2 * (lv.err + 2), c.ang + (Math.random() - .5) * 0.06, lv.steps);
+        trial.jiggle = 0; if (s2 < -1e5) c.fails++; yield;
+      }
+    }
+    for (const c of done) if (c.fails === undefined) c.fails = 1;   // 試していないものは少し不利に
+    done.sort((p, q) => (q.s > -1e5) - (p.s > -1e5) || p.fails - q.fails || q.s - p.s);
+    const f0 = done[0].fails;
+    if (lv.mean && done[0].s > -1e5) {   // いちばん崩れにくい組の中で、相手が置きにくいものを選ぶ
+      const ok = done.filter(c => c.s > -1e5 && c.fails === f0 && c.s >= done[0].s - lv.mean);
+      if (lv.look && next) { for (const c of ok) c.ease = oppEase(c.prof, next); ok.sort((p, q) => p.ease - q.ease || q.s - p.s); }
+      return ok[0] || done[0];
+    }
+    return done[0];
+  }
+  if (lv.mean && done.length > 1 && done[0].s > -1e5) {   // 安全な置き方の中から、相手が置きにくいものを選ぶ
     const ok = done.filter(c => c.s >= done[0].s - lv.mean);
-    ok.sort((p, q) => p.flat - q.flat);
+    if (lv.look && next) { for (const c of ok) c.ease = oppEase(c.prof, next); ok.sort((p, q) => p.ease - q.ease || q.s - p.s); }
+    else ok.sort((p, q) => p.flat - q.flat);
     return ok[0];
   }
   return done[Math.floor(Math.random() * Math.min(lv.pickTop, done.length))];
 }
-function cpuChooseSync(lvNum, a, bodies) { const g = cpuThink(lvNum, a, bodies); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+function cpuChooseSync(lvNum, a, bodies, next) { const g = cpuThink(lvNum, a, bodies, next); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 function cpuTurn() {
   G.state = 'cpu'; G.turnStart = performance.now();
   const lv = CPU_LV[G.cpuLv] || CPU_LV[2];
-  const gen = cpuThink(G.cpuLv, G.cur, G.bodies);
+  const gen = cpuThink(G.cpuLv, G.cur, G.bodies, G.nextA);
   const think = () => {   // 1フレームに 10ms まで考える（画面が止まらないように）
     if (G.state !== 'cpu') return;
     const t0 = performance.now(); let r;
@@ -1078,6 +1269,14 @@ function drawAnimal(a, x, y, ang, alpha = 1) {
   ctx.drawImage(a.image, -a.com.x, -a.com.y, a.w * a.scale, a.h * a.scale);
   ctx.restore();
 }
+let _crayon = null;
+function crayonPat() {   // クレヨンのすじ（白いかすれ）を一度だけ作る
+  if (_crayon) return _crayon;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineCap = 'round';
+  for (let i = 0; i < 140; i++) { const px = Math.random() * 160 - 16, py = Math.random() * 160 - 16, l = 6 + Math.random() * 22; x.lineWidth = .6 + Math.random() * 1.4; x.beginPath(); x.moveTo(px, py); x.lineTo(px + l, py - l * .45); x.stroke(); }
+  _crayon = ctx.createPattern(c, 'repeat'); return _crayon;
+}
 function draw() {
   // 塔を見る：塔ぜんぶが入るように引いて、上下にドラッグで動かせる（D-25）
   let zWant = 1, want;
@@ -1126,6 +1325,14 @@ function draw() {
     ctx.strokeStyle = 'rgba(40,28,20,.8)'; ctx.lineWidth = 4; ctx.strokeText(t, 32, y + 5);
     ctx.fillStyle = '#fff'; ctx.fillText(t, 32, y + 5);
   }
+  // 遠くの海と丘（地面の近くだけ見える）D-35
+  ctx.save(); ctx.globalAlpha = 1;
+  ctx.fillStyle = '#3b8fd2'; ctx.fillRect(-400, PLAT_TOP + 70, CFG.worldW + 800, 60);
+  ctx.fillStyle = '#62b0e2'; ctx.fillRect(-400, PLAT_TOP + 100, CFG.worldW + 800, 60);
+  ctx.fillStyle = '#5aa469'; ctx.beginPath(); ctx.moveTo(-400, PLAT_TOP + 170); ctx.quadraticCurveTo(60, PLAT_TOP + 90, 200, PLAT_TOP + 150); ctx.quadraticCurveTo(330, PLAT_TOP + 100, CFG.worldW + 400, PLAT_TOP + 140); ctx.lineTo(CFG.worldW + 400, PLAT_TOP + 1200); ctx.lineTo(-400, PLAT_TOP + 1200); ctx.fill();
+  ctx.fillStyle = '#7cc48a'; ctx.beginPath(); ctx.moveTo(-400, PLAT_TOP + 230); ctx.quadraticCurveTo(140, PLAT_TOP + 170, 300, PLAT_TOP + 215); ctx.quadraticCurveTo(400, PLAT_TOP + 195, CFG.worldW + 400, PLAT_TOP + 205); ctx.lineTo(CFG.worldW + 400, PLAT_TOP + 1200); ctx.lineTo(-400, PLAT_TOP + 1200); ctx.fill();
+  ctx.fillStyle = crayonPat(); ctx.globalAlpha = .5; ctx.fillRect(-400, PLAT_TOP + 70, CFG.worldW + 800, 1200);
+  ctx.restore();
   // 台
   const px0 = PLAT_X - CFG.platW / 2;
   ctx.fillStyle = '#b98157'; ctx.strokeStyle = '#3a2a20'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
@@ -1133,6 +1340,8 @@ function draw() {
   ctx.fillStyle = '#8f5f3d'; ctx.beginPath(); ctx.roundRect(px0 + 30, PLAT_TOP + CFG.platH, CFG.platW - 60, 900, 4); ctx.fill(); ctx.stroke();
   ctx.strokeStyle = 'rgba(58,42,32,.35)'; ctx.lineWidth = 2;
   for (const yy of [14, 28]) { ctx.beginPath(); ctx.moveTo(px0 + 14, PLAT_TOP + yy); ctx.lineTo(px0 + CFG.platW - 14, PLAT_TOP + yy + 1); ctx.stroke(); }
+  ctx.save(); ctx.globalAlpha = .45; ctx.fillStyle = crayonPat();
+  ctx.beginPath(); ctx.roundRect(px0, PLAT_TOP, CFG.platW, CFG.platH, 8); ctx.roundRect(px0 + 30, PLAT_TOP + CFG.platH, CFG.platW - 60, 900, 4); ctx.fill(); ctx.restore();
   // 積んだ動物
   if (G.state === 'watch') {
     for (const d of O.disp) drawAnimal(ANIMALS[d[0]], d[1], d[2], d[3]);
@@ -1178,7 +1387,7 @@ function loop(now) {
     acc += dt; let n = 0;
     while (acc >= STEP && n < 4) {
       for (let ss = 0; ss < CFG.substeps; ss++) { Engine.update(G.engine, STEP / CFG.substeps); touchDamp(G.engine, G.bodies); }
-      capSpeed(G.bodies); if ((G.stepN = (G.stepN || 0) + 1) % 6 === 0) wakeFloaters(G.engine, G.bodies); acc -= STEP; n++;
+      capSpeed(G.bodies); if (G.state === 'settle' && boomCheck()) { redoTurn(); break; } if ((G.stepN = (G.stepN || 0) + 1) % 6 === 0) wakeFloaters(G.engine, G.bodies); acc -= STEP; n++;
       if (G.state === 'settle') settleStep(STEP / 1000);
       else if ((G.state === 'aim' || G.state === 'cpu') && G.bodies.some(fell)) { lateFall(); break; }   // 次の番になってから落ちても、すぐ勝負（D-28）
     }
