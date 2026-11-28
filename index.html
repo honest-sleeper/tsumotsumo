@@ -25,7 +25,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .meter{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:4px 12px;text-align:right;box-shadow:0 3px 0 var(--ink);line-height:1.2}
 .meter b{font-size:22px;font-variant-numeric:tabular-nums}.meter small{display:block;font-size:12px;color:#7a6a5c}
 .next{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);width:64px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;text-align:center;font-size:12px;font-weight:700;padding:2px 0 4px;pointer-events:none}
-.wt{display:block;font-size:11px;font-weight:900;line-height:1.2;margin-top:1px}.wt.h{color:#c0392b}.wt.l{color:#2f6fc4}
 .next img{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto}
 .ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 14px max(14px,env(safe-area-inset-bottom));pointer-events:none}
 .rot{pointer-events:auto;width:84px;height:84px;border-radius:50%;border:4px solid var(--ink);background:var(--paper);box-shadow:0 5px 0 var(--ink);display:grid;place-items:center;font:900 14px "Zen Maru Gothic",sans-serif;color:var(--ink);cursor:pointer;padding:0}
@@ -50,6 +49,7 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
 .win{font:600 40px/1.1 "Klee One",serif;margin:6px 0}
 .chars{display:flex;justify-content:center;gap:2px;margin:6px 0 2px}.chars img{width:44px;height:44px;object-fit:contain}
 .dbg{position:absolute;left:12px;bottom:110px;display:none;gap:6px;flex-direction:column}
+.dbg label{display:block;background:#ffd23f;border:2px solid var(--ink);border-radius:10px;padding:4px 8px;font:700 12px sans-serif;width:170px}.dbg input{width:100%}
 .dbg.on{display:flex}.dbg button{font:700 13px sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);background:#ffd23f}
 .note{font-size:13px;color:#7a6a5c;margin:8px 0 0;min-height:1em}
 .lt{font:600 30px/1.2 "Klee One",serif;margin:0 0 8px}
@@ -67,12 +67,12 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
   <button class="snd" id="snd" aria-label="音を消す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="sndX" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
   <div class="meter"><b id="hNow">0 cm</b><small id="hBest">さいこう 0 cm</small></div>
 </div>
-<div class="next" id="next" hidden>つぎ<img id="nextImg" alt=""><small class="wt" id="nextW"></small></div>
+<div class="next" id="next" hidden>つぎ<img id="nextImg" alt=""></div>
 <div class="ctrl" id="ctrl" hidden>
   <button class="rot" id="rot" aria-label="押しているあいだ回る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>回す</button>
   <div class="hint" id="hint">指で左右に動かして、はなすと落ちるよ</div>
 </div>
-<div class="dbg" id="dbg"><button id="auto">AUTO: off</button><button id="shapes">当たり: off</button></div>
+<div class="dbg" id="dbg"><button id="auto">AUTO: off</button><button id="shapes">当たり: off</button><label>揺れ止め <b id="tvA"></b><input type="range" id="tA" min="0" max="0.5" step="0.01"></label><label>すべりにくさ <b id="tvF"></b><input type="range" id="tF" min="0.1" max="1.5" step="0.05"></label><label>止まる強さ <b id="tvS"></b><input type="range" id="tS" min="0.1" max="5" step="0.1"></label></div>
 <div class="banner" id="banner"></div>
 <div class="viewbar" id="viewBar" hidden><span>上下にドラッグで動かせるよ</span><button class="btn" id="viewBack">結果にもどる</button></div>
 
@@ -94,7 +94,7 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
     <button class="btn sub" data-lv="3">つよい</button>
     <button class="link" id="cpuBack">もどる</button>
   </div>
-  <button class="link" id="logBtn">更新履歴（v0.8）</button>
+  <button class="link" id="logBtn">更新履歴（v0.9）</button>
   <p class="credit">指で左右に動かす → はなすと落ちる<br>「回す」は押しているあいだ回る<br>PC：←→で動かす・↑を押し続けて回す・スペースで落とす</p>
 </div></div>
 
@@ -151,12 +151,12 @@ const CFG = {
   fadeSec: 1.5,           // BGM の切り替えにかける秒数
   settleMin: 0.6, settleQuiet: 0.5, settleMax: 7, // 止まったとみなすまでの秒数
   quietSpeed: 0.09, quietAng: 0.012,
-  friction: 0.5, frictionStatic: 0.9, density: 0.0018,   // ひっかかり（D-18：1/4→0.85/2.5、D-23：→0.5/0.9）
+  friction: 0.7, frictionStatic: 1.5, density: 0.0018,   // ひっかかり（D-18：1/4→0.85/2.5、D-23：→0.7/1.5）
   weights: {a1: 1, a2: 0.7, a3: 1.5, a4: 1, a5: 1.6, a6: 0.7, a7: 1, a8: 0.75, a9: 1.4}, // 動物ごとの重さの倍率（D-24）。1.3以上＝おもい、0.8以下＝かるい
   rotMin: 70, rotMax: 240, rotAccel: 200, // 回す速さ（度/秒）：押した瞬間 rotMin、押し続けると rotAccel ずつ速くなり rotMax まで（D-11）
   sizes: {},              // 動物ごとの大きさの倍率（例 a3: 1.3）。絵がそろったら決める（D-13）
   airFall: 0.01,          // 落ちている間の空気抵抗（ふつうに落ちる）
-  airLanded: 0.3,         // 何かに触れている間の空気抵抗（揺れがすぐ止まる）。離れたらふつうに落ちる D-16・D-22
+  airLanded: 0.18,        // 何かに触れている間の空気抵抗（揺れを止める力）。D-16・D-22：0.3 → D-26：0.18（ごまかしを減らして、置き方の上手さが出るように）
   sleepMotion: 0.03, sleepFrames: 90, // 止まったとみなして眠らせる条件（小さいほど眠りにくい）。傾いたまま固まるのを防ぐ D-22
 };
 const {Engine, Bodies, Body, Composite, Events, Vertices, Sleeping} = Matter;
@@ -309,7 +309,7 @@ try { G.best = +localStorage.getItem('tsumotsumo_best') || 0; G.bestCount = +loc
 window.__g = G; G.cfg = CFG; G.lib = {ANIMALS, buildBody, CFG};
 
 function weightOf(a) { const w = CFG.weights[a.id] || 1; return w >= 1.3 ? ['おもい', 'h'] : w <= 0.8 ? ['かるい', 'l'] : ['ふつう', '']; }
-function setNext(a) { $('nextImg').src = a.img; const [t, c] = weightOf(a); $('nextW').textContent = t; $('nextW').className = 'wt ' + c; }
+function setNext(a) { $('nextImg').src = a.img; }
 function pickAnimal() {
   if (!G.bag.length) { G.bag = ANIMALS.slice(); for (let i = G.bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [G.bag[i], G.bag[j]] = [G.bag[j], G.bag[i]]; } }
   return G.bag.pop();
@@ -483,7 +483,7 @@ $('soloBtn').addEventListener('click', () => startMode('solo'));
 $('cpuBtn').addEventListener('click', () => { audioInit(); se('ok'); $('menuMain').hidden = true; $('menuCpu').hidden = false; });
 $('cpuBack').addEventListener('click', () => { se('ok'); $('menuMain').hidden = false; $('menuCpu').hidden = true; });
 for (const b of document.querySelectorAll('[data-lv]')) b.addEventListener('click', () => { G.cpuLv = +b.dataset.lv; startMode('cpu'); });
-const LOG = [["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた（おもい・ふつう・かるい。「つぎ」の下に表示）"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
+const LOG = [["v0.9", "2026-11-28", ["揺れを止める力を弱めて、置き方の上手さが出るように（0.3→0.18。ごまかしが効きにくい）", "揺れ止めを弱めた分、すべりにくさを少し戻した（0.7・1.5）", "重さの表示をやめた（重さのちがいはそのまま）", "URLの最後に #debug を付けると、遊びながら数字を変えて試せる"]], ["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
 $('logList').innerHTML = LOG.map(([v, d, items]) => `<div class="logv"><b>${v}</b><small>${d}</small><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('');
 $('logBtn').addEventListener('click', () => { se('ok'); $('log').classList.add('on'); });
 $('logClose').addEventListener('click', () => { se('ok'); $('log').classList.remove('on'); });
@@ -511,6 +511,13 @@ $('toTitle').addEventListener('click', () => { se('ok'); if (G.mode === 'online'
 $('titleChars').innerHTML = ANIMALS.slice(0, 6).map(a => `<img src="${a.img}" alt="">`).join('');
 // デバッグ（URL の最後に #debug）
 if (location.hash === '#debug') $('dbg').classList.add('on');
+for (const [id, key] of [['A', 'airLanded'], ['F', 'friction'], ['S', 'frictionStatic']]) {
+  const r = $('t' + id), v = $('tv' + id); r.value = CFG[key]; v.textContent = CFG[key];
+  r.addEventListener('input', () => {
+    CFG[key] = +r.value; v.textContent = r.value;
+    if (key !== 'airLanded') for (const b of G.bodies) for (const q of b.parts) q[key] = CFG[key];
+  });
+}
 $('auto').addEventListener('click', () => { G.auto = !G.auto; $('auto').textContent = 'AUTO: ' + (G.auto ? 'on' : 'off'); });
 $('shapes').addEventListener('click', () => { G.shapes = !G.shapes; $('shapes').textContent = '当たり: ' + (G.shapes ? 'on' : 'off'); });
 
@@ -916,6 +923,7 @@ function cpuTurn() {
   };
   requestAnimationFrame(think);
 }
+G.lib.trial = trial; G.lib.flatAngles = flatAngles;
 function cpuFrame(now) {
   if (G.state !== 'cpu' || !G.cpuPlan) return;
   const p = G.cpuPlan, k = Math.min(1, (now - p.t0) / 1100), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
