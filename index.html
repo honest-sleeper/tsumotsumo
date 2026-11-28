@@ -94,7 +94,7 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
     <button class="btn sub" data-lv="3">つよい</button>
     <button class="link" id="cpuBack">もどる</button>
   </div>
-  <button class="link" id="logBtn">更新履歴（v1.0.1）</button>
+  <button class="link" id="logBtn">更新履歴（v1.1）</button>
   <p class="credit">指で左右に動かす → はなすと落ちる<br>「回す」は押しているあいだ回る<br>PC：←→で動かす・↑を押し続けて回す・スペースで落とす</p>
 </div></div>
 
@@ -149,8 +149,8 @@ const CFG = {
   stages: [0, 300, 600, 1000, 1500], // 空と BGM が切り替わる高さ（cm）：青空・夕焼け・夜空・宇宙・虹（D-20）
   turnSec: 15, warnSec: 5, // 対戦の一手の制限時間と、知らせ始める残り秒（D-21）
   fadeSec: 1.5,           // BGM の切り替えにかける秒数
-  settleMin: 0.6, settleQuiet: 0.5, settleMax: 7, // 止まったとみなすまでの秒数
-  quietSpeed: 0.09, quietAng: 0.012,
+  settleMin: 0.6, settleQuiet: 0.8, settleMax: 12, // 止まったとみなすまでの秒数（D-28：完全に止まるまで待つ）
+  quietSpeed: 0.035, quietAng: 0.004,
   friction: 0.7, frictionStatic: 1.5, density: 0.0018,   // ひっかかり（D-18：1/4→0.85/2.5、D-23：→0.7/1.5）
   weights: {a1: 1.0, a2: 0.8, a3: 1.3, a4: 1.0, a5: 1.4, a6: 0.8, a7: 1.1, a8: 0.9, a9: 1.2, a10: 1.6, a11: 0.9, a12: 0.9, a13: 0.8, a14: 1.0, a15: 1.2, a16: 1.0, a17: 1.0, a18: 1.15, a19: 1.1, a20: 0.8, a21: 1.3}, // 重さの倍率（D-24・D-27）
   rotMin: 70, rotMax: 240, rotAccel: 200, // 回す速さ（度/秒）：押した瞬間 rotMin、押し続けると rotAccel ずつ速くなり rotMax まで（D-11）
@@ -390,7 +390,7 @@ function rotStep(now, dt) {
 }
 function fell(b) { return b.bounds.min.y > PLAT_TOP + 5 || b.position.y > PLAT_TOP + 260 || b.position.x < -260 || b.position.x > CFG.worldW + 260; }
 function gameOver() {
-  if (G.mode === 'online') { onlineFell(); return; }
+  if (G.mode === 'online') { onlineFell(O.seat); return; }
   G.state = 'over'; G.loser = G.player;
   $('again').hidden = false; $('toTitle').textContent = 'タイトルへ'; $('overNote').textContent = '';
   se('fall'); setTimeout(() => se('win'), 650);
@@ -427,6 +427,13 @@ function settleStep(dt) {
     if (G.mode !== 'solo') G.player = 1 - G.player;
     startTurn(false);
   }
+}
+// 次の番に入ってから落ちたときは、最後に置いた人の負け
+function lateFall() {
+  G.deadline = 0; rotHold = null; drag = null; G.cpuPlan = null;
+  if (G.mode === 'online') { onlineFell(1 - O.seat); return; }
+  if (G.mode !== 'solo') G.player = 1 - G.player;
+  gameOver();
 }
 let bannerT = 0;
 function showBanner(txt, color) {
@@ -484,7 +491,7 @@ $('soloBtn').addEventListener('click', () => startMode('solo'));
 $('cpuBtn').addEventListener('click', () => { audioInit(); se('ok'); $('menuMain').hidden = true; $('menuCpu').hidden = false; });
 $('cpuBack').addEventListener('click', () => { se('ok'); $('menuMain').hidden = false; $('menuCpu').hidden = true; });
 for (const b of document.querySelectorAll('[data-lv]')) b.addEventListener('click', () => { G.cpuLv = +b.dataset.lv; startMode('cpu'); });
-const LOG = [["v1.0.1", "2026-11-28", ["走る子などが着地でガタガタして止まらないのを直した（当たりの形の分け方を見直し、細い切れはしを減らした）"]], ["v1.0", "2026-11-28", ["なかまが12体ふえて21体に", "21体それぞれの大きさ・重さ・出やすさを決め直した（大きくて重い「ぬし」はたまにしか出ない など）", "オンライン対戦は、この版どうしでしか同じ部屋に入れない（古い版の人は読み込み直してね）"]], ["v0.9", "2026-11-28", ["揺れを止める力を弱めて、置き方の上手さが出るように（0.3→0.18。ごまかしが効きにくい）", "揺れ止めを弱めた分、すべりにくさを少し戻した（0.7・1.5）", "重さの表示をやめた（重さのちがいはそのまま）", "URLの最後に #debug を付けると、遊びながら数字を変えて試せる"]], ["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
+const LOG = [["v1.1", "2026-11-28", ["動物が台の外に落ちたら、その瞬間に勝負がつくように（次の番に入ってから落ちても、最後に置いた人の負け）", "塔が完全に止まるまで、次の番にしないように", "CPUを強く：形を計算して候補をしぼってから、実際に落として確かめる。ふつうは前の「つよい」以上、つよいはかなり考える"]], ["v1.0.1", "2026-11-28", ["走る子などが着地でガタガタして止まらないのを直した（当たりの形の分け方を見直し、細い切れはしを減らした）"]], ["v1.0", "2026-11-28", ["なかまが12体ふえて21体に", "21体それぞれの大きさ・重さ・出やすさを決め直した（大きくて重い「ぬし」はたまにしか出ない など）", "オンライン対戦は、この版どうしでしか同じ部屋に入れない（古い版の人は読み込み直してね）"]], ["v0.9", "2026-11-28", ["揺れを止める力を弱めて、置き方の上手さが出るように（0.3→0.18。ごまかしが効きにくい）", "揺れ止めを弱めた分、すべりにくさを少し戻した（0.7・1.5）", "重さの表示をやめた（重さのちがいはそのまま）", "URLの最後に #debug を付けると、遊びながら数字を変えて試せる"]], ["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
 $('logList').innerHTML = LOG.map(([v, d, items]) => `<div class="logv"><b>${v}</b><small>${d}</small><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('');
 $('logBtn').addEventListener('click', () => { se('ok'); $('log').classList.add('on'); });
 $('logClose').addEventListener('click', () => { se('ok'); $('log').classList.remove('on'); });
@@ -766,10 +773,11 @@ function onlineSettled() {
   pres({st: nst, anim: null, aim: null});
   applySt(nst);
 }
-function onlineFell() {
+function onlineFell(loser) {
   const s = O.st;
+  if (loser === undefined) loser = O.seat;
   G.state = 'settle-over';
-  const nst = {g: s.g, n: s.n + 1, cur: s.next, next: s.next, b: snapshot(), top: r1(Math.min(0, towerTop())), over: {loser: O.seat}, ids: s.ids};
+  const nst = {g: s.g, n: s.n + 1, cur: s.next, next: s.next, b: snapshot(), top: r1(Math.min(0, towerTop())), over: {loser}, ids: s.ids};
   O.disp = nst.b.map(e => e.slice()); O.view = nst.b; O.viewTop = nst.top;
   pres({st: nst, anim: null, aim: null});
   applySt(nst);
@@ -843,11 +851,6 @@ $('codeIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key ==
 $('lobbyBack').addEventListener('click', () => { se('ok'); onlineLeave(); lobbyReset(); toTitle(); });
 
 // ---- CPU（D-17）：置き方の候補をいくつか、見えない別の世界で試してから選ぶ ----
-const CPU_LV = {
-  1: {name: 'よわい', cands: 4, err: 14},
-  2: {name: 'ふつう', cands: 10, err: 5},
-  3: {name: 'つよい', cands: 18, err: 1.5},
-};
 function touchDamp(engine, bodies) {   // 何かに触れている間だけ揺れを止める（D-16）
   const tch = new Set();
   for (const pr of engine.pairs.list) if (pr.isActive) { tch.add(pr.bodyA.parent.id); tch.add(pr.bodyB.parent.id); }
@@ -885,50 +888,111 @@ function flatAngles(a) {   // 底が平らで広くなる向きを、よい順�
   }
   return out.sort((p, q) => q.score - p.score);
 }
-function trial(snap, top, a, x, ang) {   // 見えない世界で1回ためす。点が高いほどよい
+// ---- CPU（D-17・D-29）：①形の計算で候補をしぼる → ②見えない世界で実際に落として確かめる ----
+const CPU_LV = {
+  // angs：ためす向きの数　xstep：ためす位置の間かく　verify：実際に落として確かめる数　steps：確かめる長さ（60で1秒）
+  // err：手もとのぶれ　pickTop：上位いくつから選ぶか　budget：考える時間の上限（ミリ秒。遅いスマホでも待たせすぎない）
+  1: {name: 'よわい', angs: 8,  xstep: 24, verify: 2,  steps: 90,  err: 14,  pickTop: 3, budget: 400},
+  2: {name: 'ふつう', angs: 16, xstep: 8,  verify: 10, steps: 220, err: 2.5, pickTop: 1, budget: 1800},
+  3: {name: 'つよい', angs: 32, xstep: 4,  verify: 26, steps: 320, err: 0.5, pickTop: 1, budget: 3500},
+};
+const BIN = 4, NB = Math.ceil(CFG.worldW / BIN) + 1;
+function partsOf(b) { return b.parts.length > 1 ? b.parts.slice(1) : [b]; }
+function edgeSweep(vs, cb) {   // 多角形のふちを、BIN ごとの x で切ったときの y を渡す
+  for (let i = 0; i < vs.length; i++) {
+    const p = vs[i], q = vs[(i + 1) % vs.length];
+    const x0 = Math.min(p.x, q.x), x1 = Math.max(p.x, q.x);
+    for (let k = Math.ceil(x0 / BIN); k * BIN <= x1; k++) {
+      const x = k * BIN, t = x1 === x0 ? 0 : (x - p.x) / (q.x - p.x);
+      cb(k, p.y + (q.y - p.y) * Math.max(0, Math.min(1, t)));
+    }
+  }
+}
+function towerProfile(bodies) {   // x ごとの、いちばん上の面の高さ（何もなければ Infinity）
+  const prof = new Float64Array(NB).fill(Infinity);
+  for (let k = 0; k < NB; k++) { const x = k * BIN; if (Math.abs(x - PLAT_X) <= CFG.platW / 2) prof[k] = PLAT_TOP; }
+  for (const b of bodies) for (const p of partsOf(b)) edgeSweep(p.vertices, (k, y) => { if (k >= 0 && k < NB && y < prof[k]) prof[k] = y; });
+  return prof;
+}
+function pieceShape(a, ang) {   // 回したときの、重心から見た底の形と、いちばん上
+  const c = Math.cos(ang), s = Math.sin(ang), bottom = new Map(); let topY = Infinity;
+  const vs = a.poly.map(([x, y]) => { const X = x * a.scale - a.com.x, Y = y * a.scale - a.com.y; const v = {x: X * c - Y * s, y: X * s + Y * c}; topY = Math.min(topY, v.y); return v; });
+  edgeSweep(vs, (k, y) => { if (!bottom.has(k) || y > bottom.get(k)) bottom.set(k, y); });
+  return {bottom: [...bottom.entries()], topY};
+}
+function quickScore(prof, sh, k0) {   // 形だけで見た置きやすさ（大きいほどよい）。置けないなら null
+  let dy = Infinity;
+  for (const [r, by] of sh.bottom) { const t = prof[k0 + r]; if (t !== undefined && t !== Infinity) dy = Math.min(dy, t - by); }
+  if (dy === Infinity) return null;
+  let cl = Infinity, cr = -Infinity, n = 0;
+  for (const [r, by] of sh.bottom) { const t = prof[k0 + r]; if (t === undefined || t === Infinity) continue; if (t - by - dy < 2.5) { const x = (k0 + r) * BIN; cl = Math.min(cl, x); cr = Math.max(cr, x); n++; } }
+  const X = k0 * BIN, margin = Math.min(X - cl, cr - X);
+  return (margin > 0 ? 2 * Math.min(margin, 40) : 8 * margin) + 0.3 * (cr - cl) + 0.15 * (dy + sh.topY) + (n > 1 ? 0 : -30);
+}
+function trial(snap, top, a, x, ang, steps) {   // 見えない世界で1回ためす。点が高いほどよい
   const eng = Engine.create({positionIterations: 8, velocityIterations: 6, enableSleeping: true});
   Composite.add(eng.world, Bodies.rectangle(PLAT_X, PLAT_TOP + CFG.platH / 2, CFG.platW, CFG.platH, {isStatic: true, friction: CFG.friction, frictionStatic: CFG.frictionStatic}));
   const bs = [];
-  for (const [i, bx, by, ba] of snap) {
+  for (const [i, bx, by, ba, vx, vy, w, sl] of snap) {
     const b = buildBody(ANIMALS[i]); Body.setPosition(b, {x: bx, y: by}); Body.setAngle(b, ba);
-    Composite.add(eng.world, b); Sleeping.set(b, true); bs.push(b);
+    Composite.add(eng.world, b);
+    if (vx === undefined || sl) Sleeping.set(b, true); else { Body.setVelocity(b, {x: vx, y: vy}); Body.setAngularVelocity(b, w); }
+    bs.push(b);
   }
   const nb = buildBody(a); Body.setPosition(nb, {x, y: top - CFG.gapAbove - a.radius * 0.6}); Body.setAngle(nb, ang);
   Composite.add(eng.world, nb); bs.push(nb);
-  for (let k = 0; k < 110; k++) {
+  for (let k = 0; k < (steps || 110); k++) {
     Engine.update(eng, 1000 / 60); touchDamp(eng, bs); if (k % 6 === 0) wakeFloaters(eng, bs);
     if (bs.some(b => b.bounds.min.y > PLAT_TOP + 5 || b.position.y > PLAT_TOP + 260)) return -1e6;
   }
-  let move = 0;
+  let move = 0, still = 0;
   snap.forEach(([, bx, by, ba], k) => { const b = bs[k]; move += Math.hypot(b.position.x - bx, b.position.y - by) + 30 * Math.abs(b.angle - ba); });
-  return -move - 3 * nb.speed - 0.02 * Math.abs(x - PLAT_X);
+  for (const b of bs) if (!b.isSleeping) still += b.speed + 20 * Math.abs(b.angularVelocity);   // まだ動いている＝あとで崩れそう
+  return -move - 6 * still - 4 * nb.speed - 25 * Math.abs(nb.angularVelocity) - 0.5 * Math.abs(nb.position.x - x) - 0.02 * Math.abs(x - PLAT_X);
 }
+function* cpuThink(lvNum, a, bodies) {   // 少しずつ考える（yield のたびに画面を描く）
+  const lv = CPU_LV[lvNum] || CPU_LV[2];
+  const snap = bodies.map(b => [b.plugin.a.idx, b.position.x, b.position.y, b.angle, b.velocity.x, b.velocity.y, b.angularVelocity, b.isSleeping]);
+  let top = PLAT_TOP; for (const b of bodies) top = Math.min(top, b.bounds.min.y);
+  const prof = towerProfile(bodies);
+  const cands = [];
+  for (let i = 0; i < lv.angs; i++) {
+    const ang = i * 2 * Math.PI / lv.angs, sh = pieceShape(a, ang);
+    for (let x = PLAT_X - CFG.platW / 2 - 20; x <= PLAT_X + CFG.platW / 2 + 20; x += lv.xstep) {
+      const k0 = Math.round(x / BIN), q = quickScore(prof, sh, k0);
+      if (q !== null) cands.push({x: k0 * BIN, ang, q});
+    }
+  }
+  cands.sort((p, q) => q.q - p.q);
+  const list = [], seen = new Set();   // 同じような候補ばかりにならないように
+  for (const c of cands) { const key = Math.round(c.ang * 10) + ':' + Math.round(c.x / 12); if (seen.has(key)) continue; seen.add(key); list.push(c); if (list.length >= lv.verify) break; }
+  if (!list.length) list.push({x: PLAT_X, ang: 0, q: 0});
+  const t0 = performance.now(), done = [];
+  for (const c of list) {
+    c.s = trial(snap, top, a, c.x, c.ang, lv.steps) + 0.5 * c.q; done.push(c); yield;
+    if (performance.now() - t0 > lv.budget && done.length >= 2) break;   // 時間切れ：ここまでで決める
+  }
+  done.sort((p, q) => q.s - p.s);
+  return done[Math.floor(Math.random() * Math.min(lv.pickTop, done.length))];
+}
+function cpuChooseSync(lvNum, a, bodies) { const g = cpuThink(lvNum, a, bodies); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 function cpuTurn() {
   G.state = 'cpu'; G.turnStart = performance.now();
-  const lv = CPU_LV[G.cpuLv] || CPU_LV[2], a = G.cur;
-  const snap = G.bodies.map(b => [b.plugin.a.idx, b.position.x, b.position.y, b.angle]);
-  const top = towerTop();
-  let tx = PLAT_X, ty = 1e9; for (const b of G.bodies) if (b.bounds.min.y < ty) { ty = b.bounds.min.y; tx = b.position.x; }
-  const angs = flatAngles(a).slice(0, 4).map(o => o.ang);
-  const offs = [0, -14, 14, -28, 28, -42, 42];
-  const cands = [];
-  for (const ang of angs) for (const o of offs) cands.push({x: Math.max(40, Math.min(CFG.worldW - 40, tx + o)), ang});
-  cands.sort(() => Math.random() - .5);
-  const list = [{x: tx, ang: angs[0]}, ...cands].slice(0, lv.cands);
-  let best = null, k = 0;
-  const think = () => {   // 1フレームに2つずつ考える（画面が止まらないように）
+  const lv = CPU_LV[G.cpuLv] || CPU_LV[2];
+  const gen = cpuThink(G.cpuLv, G.cur, G.bodies);
+  const think = () => {   // 1フレームに 10ms まで考える（画面が止まらないように）
     if (G.state !== 'cpu') return;
-    for (let n = 0; n < 2 && k < list.length; n++, k++) {
-      const c = list[k]; c.score = trial(snap, top, a, c.x, c.ang);
-      if (!best || c.score > best.score) best = c;
-    }
-    if (k < list.length) { requestAnimationFrame(think); return; }
+    const t0 = performance.now(); let r;
+    do { r = gen.next(); } while (!r.done && performance.now() - t0 < 10);
+    if (!r.done) { requestAnimationFrame(think); return; }
+    const best = r.value;
     const gx = best.x + (Math.random() + Math.random() + Math.random() - 1.5) * lv.err;   // 手もとのぶれ
     G.cpuPlan = {x0: G.px, x1: Math.max(16, Math.min(CFG.worldW - 16, gx)), a0: G.angle, a1: best.ang + (Math.random() - .5) * lv.err * 0.004, t0: performance.now()};
   };
   requestAnimationFrame(think);
 }
-G.lib.trial = trial; G.lib.flatAngles = flatAngles;
+G.lib.trial = trial; G.lib.flatAngles = flatAngles; G.lib.cpuChooseSync = cpuChooseSync; G.lib.CPU_LV = CPU_LV;
+
 function cpuFrame(now) {
   if (G.state !== 'cpu' || !G.cpuPlan) return;
   const p = G.cpuPlan, k = Math.min(1, (now - p.t0) / 1100), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
@@ -1090,6 +1154,7 @@ function loop(now) {
     while (acc >= STEP && n < 4) {
       Engine.update(G.engine, STEP); touchDamp(G.engine, G.bodies); if ((G.stepN = (G.stepN || 0) + 1) % 6 === 0) wakeFloaters(G.engine, G.bodies); acc -= STEP; n++;
       if (G.state === 'settle') settleStep(STEP / 1000);
+      else if ((G.state === 'aim' || G.state === 'cpu') && G.bodies.some(fell)) { lateFall(); break; }   // 次の番になってから落ちても、すぐ勝負（D-28）
     }
     if (n === 4) acc = 0;
   }
