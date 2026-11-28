@@ -42,6 +42,7 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
 .btn{pointer-events:auto;display:block;width:100%;margin-top:12px;font:900 20px "Zen Maru Gothic",sans-serif;padding:14px;border-radius:16px;border:4px solid var(--ink);background:var(--p1);color:#fff;box-shadow:0 5px 0 var(--ink);cursor:pointer;min-height:56px}
 .btn.b2{background:var(--p2)}.btn.b3{background:#4a9a5b}
 .link{display:block;margin:12px auto 0;background:none;border:0;color:var(--ink);font:700 15px "Zen Maru Gothic",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px;min-height:44px}
+.logcard{max-height:86vh;display:flex;flex-direction:column;text-align:left;overflow:hidden}.loglist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;border-bottom:2px dashed #d9cfbf;margin-bottom:4px}.logcard .btn{flex:none}
 .logv{margin:12px 0 0}.logv b{font-size:17px}.logv small{color:#7a6a5c;margin-left:6px}.logv ul{margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
 .btn.sub{background:var(--paper);color:var(--ink);font-size:16px;min-height:48px;padding:10px}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
@@ -94,13 +95,13 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
     <button class="btn sub" data-lv="3">つよい</button>
     <button class="link" id="cpuBack">もどる</button>
   </div>
-  <button class="link" id="logBtn">更新履歴（v1.3）</button>
+  <button class="link" id="logBtn">更新履歴（v1.3.1）</button>
   <p class="credit">指で左右に動かす → はなすと落ちる<br>「回す」は押しているあいだ回る<br>PC：←→で動かす・↑を押し続けて回す・スペースで落とす</p>
 </div></div>
 
-<div class="screen" id="log"><div class="card" style="max-height:86vh;overflow:auto;text-align:left">
+<div class="screen" id="log"><div class="card logcard">
   <h2 class="lt" style="text-align:center">更新履歴</h2>
-  <div id="logList"></div>
+  <div id="logList" class="loglist"></div>
   <button class="btn sub" id="logClose">とじる</button>
 </div></div>
 
@@ -158,9 +159,10 @@ const CFG = {
   freq: {a1: 2, a2: 2, a3: 2, a4: 2, a5: 1, a6: 2, a7: 2, a8: 1, a9: 2, a10: 1, a11: 1, a12: 2, a13: 2, a14: 2, a15: 1, a16: 2, a17: 1, a18: 2, a19: 1, a20: 1, a21: 2}, // 出やすさ（1=たまに 2=ふつう 3=よく）（D-27）
   airFall: 0.01,          // 落ちている間の空気抵抗（ふつうに落ちる）
   airLanded: 0.15,        // 触れている間の揺れ止め。D-16・D-22：0.3 → D-26：0.18 → D-30：0.15（少しだけ難しく）
-  posIter: 20, velIter: 16,
+  posIter: 10, velIter: 8, substeps: 2, // 1コマを2回に分けて計算する（めり込み→はじき飛びを防ぐ）D-32
+  maxW: 0.3, maxV: 30,    // ありえない速さで回る・飛ぶのをおさえる上限（安全装置）D-32
   airRest: 0.4, restV: 0.25, restW: 0.008, // ほとんど止まりかけのときの揺れ止め（D-31）
-  sleepMotion: 0.03, sleepFrames: 90, // 止まったとみなして眠らせる条件（小さいほど眠りにくい）。傾いたまま固まるのを防ぐ D-22
+  sleepMotion: 0.03, sleepFrames: 180, // 止まったとみなして眠らせる条件（小さいほど眠りにくい）。傾いたまま固まるのを防ぐ D-22
 };
 const {Engine, Bodies, Body, Composite, Events, Vertices, Sleeping} = Matter;
 const $ = id => document.getElementById(id);
@@ -498,7 +500,7 @@ $('soloBtn').addEventListener('click', () => startMode('solo'));
 $('cpuBtn').addEventListener('click', () => { audioInit(); se('ok'); $('menuMain').hidden = true; $('menuCpu').hidden = false; });
 $('cpuBack').addEventListener('click', () => { se('ok'); $('menuMain').hidden = false; $('menuCpu').hidden = true; });
 for (const b of document.querySelectorAll('[data-lv]')) b.addEventListener('click', () => { G.cpuLv = +b.dataset.lv; startMode('cpu'); });
-const LOG = [["v1.3", "2026-11-28", ["当たりの形を作り直した：絵とのずれが最大5〜6→1.4（ゲーム内の単位）に。絵と当たりの重なりは平均98%", "形を細かくした分のガタつきを、計算回数を増やす・止まりかけのゆれを止める・こまかいふるえは止まったとみなす、でおさえた", "CPUつよいは、安全な置き方の中から、相手が置きにくい（てっぺんがせまくなる）置き方を選ぶように", "オンライン対戦は、この版どうしでしか同じ部屋に入れない"]], ["v1.2", "2026-11-28", ["全体の難しさを少しだけ上げた（揺れ止め 0.18→0.15、すべりにくさ 0.7/1.5→0.65/1.3）", "重い子と軽い子の差を1.5倍に（重い子が下の子を押しつぶしやすく、軽い子はずれやすく）"]], ["v1.1", "2026-11-28", ["動物が台の外に落ちたら、その瞬間に勝負がつくように（次の番に入ってから落ちても、最後に置いた人の負け）", "塔が完全に止まるまで、次の番にしないように", "CPUを強く：形を計算して候補をしぼってから、実際に落として確かめる。ふつうは前の「つよい」以上、つよいはかなり考える"]], ["v1.0.1", "2026-11-28", ["走る子などが着地でガタガタして止まらないのを直した（当たりの形の分け方を見直し、細い切れはしを減らした）"]], ["v1.0", "2026-11-28", ["なかまが12体ふえて21体に", "21体それぞれの大きさ・重さ・出やすさを決め直した（大きくて重い「ぬし」はたまにしか出ない など）", "オンライン対戦は、この版どうしでしか同じ部屋に入れない（古い版の人は読み込み直してね）"]], ["v0.9", "2026-11-28", ["揺れを止める力を弱めて、置き方の上手さが出るように（0.3→0.18。ごまかしが効きにくい）", "揺れ止めを弱めた分、すべりにくさを少し戻した（0.7・1.5）", "重さの表示をやめた（重さのちがいはそのまま）", "URLの最後に #debug を付けると、遊びながら数字を変えて試せる"]], ["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
+const LOG = [["v1.3.1", "2026-11-28", ["反転した「し」の形（かぎ）などがプルプルして吹き飛ぶのを直した（1コマを2回に分けて計算／ありえない速さをおさえる安全装置）", "更新履歴の「とじる」ボタンを、枠の下にいつも見えるように"]], ["v1.3", "2026-11-28", ["当たりの形を作り直した：絵とのずれが最大5〜6→1.4（ゲーム内の単位）に。絵と当たりの重なりは平均98%", "形を細かくした分のガタつきを、計算回数を増やす・止まりかけのゆれを止める・こまかいふるえは止まったとみなす、でおさえた", "CPUつよいは、安全な置き方の中から、相手が置きにくい（てっぺんがせまくなる）置き方を選ぶように", "オンライン対戦は、この版どうしでしか同じ部屋に入れない"]], ["v1.2", "2026-11-28", ["全体の難しさを少しだけ上げた（揺れ止め 0.18→0.15、すべりにくさ 0.7/1.5→0.65/1.3）", "重い子と軽い子の差を1.5倍に（重い子が下の子を押しつぶしやすく、軽い子はずれやすく）"]], ["v1.1", "2026-11-28", ["動物が台の外に落ちたら、その瞬間に勝負がつくように（次の番に入ってから落ちても、最後に置いた人の負け）", "塔が完全に止まるまで、次の番にしないように", "CPUを強く：形を計算して候補をしぼってから、実際に落として確かめる。ふつうは前の「つよい」以上、つよいはかなり考える"]], ["v1.0.1", "2026-11-28", ["走る子などが着地でガタガタして止まらないのを直した（当たりの形の分け方を見直し、細い切れはしを減らした）"]], ["v1.0", "2026-11-28", ["なかまが12体ふえて21体に", "21体それぞれの大きさ・重さ・出やすさを決め直した（大きくて重い「ぬし」はたまにしか出ない など）", "オンライン対戦は、この版どうしでしか同じ部屋に入れない（古い版の人は読み込み直してね）"]], ["v0.9", "2026-11-28", ["揺れを止める力を弱めて、置き方の上手さが出るように（0.3→0.18。ごまかしが効きにくい）", "揺れ止めを弱めた分、すべりにくさを少し戻した（0.7・1.5）", "重さの表示をやめた（重さのちがいはそのまま）", "URLの最後に #debug を付けると、遊びながら数字を変えて試せる"]], ["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
 $('logList').innerHTML = LOG.map(([v, d, items]) => `<div class="logv"><b>${v}</b><small>${d}</small><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('');
 $('logBtn').addEventListener('click', () => { se('ok'); $('log').classList.add('on'); });
 $('logClose').addEventListener('click', () => { se('ok'); $('log').classList.remove('on'); });
@@ -867,6 +869,14 @@ function touchDamp(engine, bodies) {   // 何かに触れている間だけ揺�
     if (b.frictionAir !== fa) { b.frictionAir = fa; for (const q of b.parts) q.frictionAir = fa; }
   }
 }
+// 安全装置：めり込みのはね返りなどで、ありえない速さになったらおさえる（D-32）
+function capSpeed(bodies) {
+  for (const b of bodies) {
+    if (b.isSleeping) continue;
+    if (Math.abs(b.angularVelocity) > CFG.maxW) Body.setAngularVelocity(b, Math.sign(b.angularVelocity) * CFG.maxW);
+    if (b.speed > CFG.maxV) Body.setVelocity(b, {x: b.velocity.x * CFG.maxV / b.speed, y: b.velocity.y * CFG.maxV / b.speed});
+  }
+}
 // 眠っている動物の下に何もなくなったら起こす（浮いたまま止まるのを防ぐ）D-22
 function wakeFloaters(engine, bodies) {
   const all = Composite.allBodies(engine.world);
@@ -938,7 +948,7 @@ function quickScore(prof, sh, k0) {   // 形だけで見た置きやすさ（大
   return (margin > 0 ? 2 * Math.min(margin, 40) : 8 * margin) + 0.3 * (cr - cl) + 0.15 * (dy + sh.topY) + (n > 1 ? 0 : -30);
 }
 function trial(snap, top, a, x, ang, steps) {   // 見えない世界で1回ためす。点が高いほどよい
-  const eng = Engine.create({positionIterations: 12, velocityIterations: 10, enableSleeping: true});
+  const eng = Engine.create({positionIterations: 8, velocityIterations: 6, enableSleeping: true});
   Composite.add(eng.world, Bodies.rectangle(PLAT_X, PLAT_TOP + CFG.platH / 2, CFG.platW, CFG.platH, {isStatic: true, friction: CFG.friction, frictionStatic: CFG.frictionStatic}));
   const bs = [];
   for (const [i, bx, by, ba, vx, vy, w, sl] of snap) {
@@ -950,7 +960,8 @@ function trial(snap, top, a, x, ang, steps) {   // 見えない世界で1回た�
   const nb = buildBody(a); Body.setPosition(nb, {x, y: top - CFG.gapAbove - a.radius * 0.6}); Body.setAngle(nb, ang);
   Composite.add(eng.world, nb); bs.push(nb);
   for (let k = 0; k < (steps || 110); k++) {
-    Engine.update(eng, 1000 / 60); touchDamp(eng, bs); if (k % 6 === 0) wakeFloaters(eng, bs);
+    for (let ss = 0; ss < CFG.substeps; ss++) { Engine.update(eng, 1000 / 60 / CFG.substeps); touchDamp(eng, bs); }
+    capSpeed(bs); if (k % 6 === 0) wakeFloaters(eng, bs);
     if (bs.some(b => b.bounds.min.y > PLAT_TOP + 5 || b.position.y > PLAT_TOP + 260)) return -1e6;
   }
   let move = 0, still = 0;
@@ -1005,7 +1016,7 @@ function cpuTurn() {
   };
   requestAnimationFrame(think);
 }
-G.lib.trial = trial; G.lib.flatAngles = flatAngles; G.lib.cpuChooseSync = cpuChooseSync; G.lib.CPU_LV = CPU_LV; G.lib.touchDamp = touchDamp; G.lib.wakeFloaters = wakeFloaters;
+G.lib.trial = trial; G.lib.flatAngles = flatAngles; G.lib.cpuChooseSync = cpuChooseSync; G.lib.CPU_LV = CPU_LV; G.lib.touchDamp = touchDamp; G.lib.capSpeed = capSpeed; G.lib.wakeFloaters = wakeFloaters;
 
 function cpuFrame(now) {
   if (G.state !== 'cpu' || !G.cpuPlan) return;
@@ -1166,7 +1177,8 @@ function loop(now) {
   if (G.engine && (G.state === 'settle' || G.state === 'aim' || G.state === 'cpu' || G.state === 'over')) {
     acc += dt; let n = 0;
     while (acc >= STEP && n < 4) {
-      Engine.update(G.engine, STEP); touchDamp(G.engine, G.bodies); if ((G.stepN = (G.stepN || 0) + 1) % 6 === 0) wakeFloaters(G.engine, G.bodies); acc -= STEP; n++;
+      for (let ss = 0; ss < CFG.substeps; ss++) { Engine.update(G.engine, STEP / CFG.substeps); touchDamp(G.engine, G.bodies); }
+      capSpeed(G.bodies); if ((G.stepN = (G.stepN || 0) + 1) % 6 === 0) wakeFloaters(G.engine, G.bodies); acc -= STEP; n++;
       if (G.state === 'settle') settleStep(STEP / 1000);
       else if ((G.state === 'aim' || G.state === 'cpu') && G.bodies.some(fell)) { lateFall(); break; }   // 次の番になってから落ちても、すぐ勝負（D-28）
     }
