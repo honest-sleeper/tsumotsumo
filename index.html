@@ -25,12 +25,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .meter{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:4px 12px;text-align:right;box-shadow:0 3px 0 var(--ink);line-height:1.2}
 .meter b{font-size:22px;font-variant-numeric:tabular-nums}.meter small{display:block;font-size:12px;color:#7a6a5c}
 .next{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);width:64px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;text-align:center;font-size:12px;font-weight:700;padding:2px 0 4px;pointer-events:none}
+.wt{display:block;font-size:11px;font-weight:900;line-height:1.2;margin-top:1px}.wt.h{color:#c0392b}.wt.l{color:#2f6fc4}
 .next img{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto}
 .ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 14px max(14px,env(safe-area-inset-bottom));pointer-events:none}
 .rot{pointer-events:auto;width:84px;height:84px;border-radius:50%;border:4px solid var(--ink);background:var(--paper);box-shadow:0 5px 0 var(--ink);display:grid;place-items:center;font:900 14px "Zen Maru Gothic",sans-serif;color:var(--ink);cursor:pointer;padding:0}
 .rot:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .rot svg{width:34px;height:34px;margin-bottom:-6px}
 .hint{background:rgba(255,250,241,.88);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700;max-width:58%;text-align:center}
+.viewbar{position:absolute;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px}.viewbar span{background:rgba(255,250,241,.9);border:2px solid var(--ink);border-radius:12px;padding:4px 10px;font-size:13px;font-weight:700}.viewbar .btn{margin:0;max-width:340px}
 .banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;font:600 44px/1 "Klee One",serif;color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke;pointer-events:none;white-space:nowrap;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
 .banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:rgba(42,38,34,.35)}
@@ -65,13 +67,14 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
   <button class="snd" id="snd" aria-label="音を消す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="sndX" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
   <div class="meter"><b id="hNow">0 cm</b><small id="hBest">さいこう 0 cm</small></div>
 </div>
-<div class="next" id="next" hidden>つぎ<img id="nextImg" alt=""></div>
+<div class="next" id="next" hidden>つぎ<img id="nextImg" alt=""><small class="wt" id="nextW"></small></div>
 <div class="ctrl" id="ctrl" hidden>
   <button class="rot" id="rot" aria-label="押しているあいだ回る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>回す</button>
   <div class="hint" id="hint">指で左右に動かして、はなすと落ちるよ</div>
 </div>
 <div class="dbg" id="dbg"><button id="auto">AUTO: off</button><button id="shapes">当たり: off</button></div>
 <div class="banner" id="banner"></div>
+<div class="viewbar" id="viewBar" hidden><span>上下にドラッグで動かせるよ</span><button class="btn" id="viewBack">結果にもどる</button></div>
 
 <div class="screen on" id="title"><div class="card">
   <div class="chars" id="titleChars"></div>
@@ -91,7 +94,7 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
     <button class="btn sub" data-lv="3">つよい</button>
     <button class="link" id="cpuBack">もどる</button>
   </div>
-  <button class="link" id="logBtn">更新履歴（v0.7）</button>
+  <button class="link" id="logBtn">更新履歴（v0.8）</button>
   <p class="credit">指で左右に動かす → はなすと落ちる<br>「回す」は押しているあいだ回る<br>PC：←→で動かす・↑を押し続けて回す・スペースで落とす</p>
 </div></div>
 
@@ -120,6 +123,7 @@ h1{font:600 46px/1.05 "Klee One",serif;margin:4px 0 6px}
   <p id="overWho" style="font-weight:700"></p>
   <div class="win" id="overWin"></div>
   <p id="overH"></p>
+  <button class="btn sub" id="viewTower">積んだ塔を見る</button>
   <button class="btn" id="again">もう一回</button>
   <button class="btn sub" id="toTitle">タイトルへ</button>
   <p class="note" id="overNote"></p>
@@ -147,7 +151,8 @@ const CFG = {
   fadeSec: 1.5,           // BGM の切り替えにかける秒数
   settleMin: 0.6, settleQuiet: 0.5, settleMax: 7, // 止まったとみなすまでの秒数
   quietSpeed: 0.09, quietAng: 0.012,
-  friction: 0.85, frictionStatic: 2.5, density: 0.0018,   // ひっかかりを少し弱く（D-18：1/4→0.85/2.5）
+  friction: 0.5, frictionStatic: 0.9, density: 0.0018,   // ひっかかり（D-18：1/4→0.85/2.5、D-23：→0.5/0.9）
+  weights: {a1: 1, a2: 0.7, a3: 1.5, a4: 1, a5: 1.6, a6: 0.7, a7: 1, a8: 0.75, a9: 1.4}, // 動物ごとの重さの倍率（D-24）。1.3以上＝おもい、0.8以下＝かるい
   rotMin: 70, rotMax: 240, rotAccel: 200, // 回す速さ（度/秒）：押した瞬間 rotMin、押し続けると rotAccel ずつ速くなり rotMax まで（D-11）
   sizes: {},              // 動物ごとの大きさの倍率（例 a3: 1.3）。絵がそろったら決める（D-13）
   airFall: 0.01,          // 落ちている間の空気抵抗（ふつうに落ちる）
@@ -175,7 +180,7 @@ function buildBody(a) {
     const v = p.map(([x, y]) => ({x: x * s, y: y * s}));
     if (Math.abs(Vertices.area(v, true)) < 1) continue;
     const c = Vertices.centre(v);
-    parts.push(Bodies.fromVertices(c.x, c.y, [v], {friction: CFG.friction, frictionStatic: CFG.frictionStatic, restitution: 0, density: CFG.density, frictionAir: CFG.airFall}));
+    parts.push(Bodies.fromVertices(c.x, c.y, [v], {friction: CFG.friction, frictionStatic: CFG.frictionStatic, restitution: 0, density: CFG.density * (CFG.weights[a.id] || 1), frictionAir: CFG.airFall}));
   }
   const body = Body.create({parts, friction: CFG.friction, frictionStatic: CFG.frictionStatic, restitution: 0, frictionAir: CFG.airFall});
   body.sleepThreshold = CFG.sleepFrames;
@@ -299,10 +304,12 @@ function bgmStop() {
 // ---- ゲームの状態 ----
 const G = {state: 'title', player: 0, engine: null, bodies: [], cur: null, nextA: null, bag: [],
   px: PLAT_X, angle: 0, shownAngle: 0, t: 0, quiet: 0, dropped: null, camTop: -400, best: 0, height: 0,
-  turnStart: 0, auto: false, shapes: false, loser: -1, turns: 0, mode: 'local', cpuLv: 2, cpuPlan: null, bestCount: 0};
+  turnStart: 0, viewing: false, zoom: 1, viewPan: 0, auto: false, shapes: false, loser: -1, turns: 0, mode: 'local', cpuLv: 2, cpuPlan: null, bestCount: 0};
 try { G.best = +localStorage.getItem('tsumotsumo_best') || 0; G.bestCount = +localStorage.getItem('tsumotsumo_bestCount') || 0; } catch (e) {}
 window.__g = G; G.cfg = CFG; G.lib = {ANIMALS, buildBody, CFG};
 
+function weightOf(a) { const w = CFG.weights[a.id] || 1; return w >= 1.3 ? ['おもい', 'h'] : w <= 0.8 ? ['かるい', 'l'] : ['ふつう', '']; }
+function setNext(a) { $('nextImg').src = a.img; const [t, c] = weightOf(a); $('nextW').textContent = t; $('nextW').className = 'wt ' + c; }
 function pickAnimal() {
   if (!G.bag.length) { G.bag = ANIMALS.slice(); for (let i = G.bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [G.bag[i], G.bag[j]] = [G.bag[j], G.bag[i]]; } }
   return G.bag.pop();
@@ -322,6 +329,7 @@ function makeWorld() {
   G.bodies = []; G.dropped = null;
 }
 function newGame(mode) {
+  endView();
   G.mode = mode || G.mode || 'local'; if (G.mode === 'online') G.mode = 'local';
   makeWorld();
   G.bag = []; G.player = 0; G.turns = 0; G.height = 0; G.loser = -1;
@@ -340,7 +348,7 @@ function startTurn(first) {
   G.cur = G.nextA; G.nextA = pickAnimal();
   G.angle = 0; G.shownAngle = 0; G.px = PLAT_X;
   G.state = 'aim'; G.turnStart = performance.now();
-  $('nextImg').src = G.nextA.img;
+  setNext(G.nextA);
   const c = G.player ? 'var(--p2)' : 'var(--p1)';
   const label = G.mode === 'solo' ? `${G.turns + 1} こめ` : G.mode === 'cpu' ? (G.player ? 'CPUの番' : 'あなたの番') : (G.player ? '2P' : '1P') + ' の番';
   $('turnDot').style.background = c; $('turnTxt').textContent = label;
@@ -428,19 +436,22 @@ function showBanner(txt, color) {
 // ---- 入力 ----
 let drag = null;
 function toWorldX(clientX) { const r = cv.getBoundingClientRect(); return (clientX - r.left) / r.width * CFG.worldW; }
+let vdrag = null;
 cv.addEventListener('pointerdown', e => {
+  if (G.viewing) { vdrag = {id: e.pointerId, y: e.clientY, pan: G.viewPan}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} return; }
   if (G.state !== 'aim') return;
   audioInit();
   drag = {id: e.pointerId, sx: toWorldX(e.clientX), px: G.px};
   try { cv.setPointerCapture(e.pointerId); } catch (x) {}
 });
 cv.addEventListener('pointermove', e => {
+  if (vdrag && vdrag.id === e.pointerId) { G.viewPan = vdrag.pan - (e.clientY - vdrag.y) / (S * G.zoom); return; }
   if (!drag || drag.id !== e.pointerId || G.state !== 'aim') return;
   G.px = clampX(drag.px + toWorldX(e.clientX) - drag.sx);
   if (G.mode === 'online') sendAim();
 });
 const end = e => { if (!drag || drag.id !== e.pointerId) return; drag = null; drop(); };
-cv.addEventListener('pointerup', end);
+cv.addEventListener('pointerup', e => { if (vdrag && vdrag.id === e.pointerId) { vdrag = null; return; } end(e); });
 cv.addEventListener('pointercancel', e => { drag = null; });
 function clampX(x) { return Math.max(16, Math.min(CFG.worldW - 16, x)); }
 function sndIcon() { const m = muted(); $('sndWave').style.display = m ? 'none' : ''; $('sndX').style.display = m ? '' : 'none'; $('snd').setAttribute('aria-label', m ? '音を出す' : '音を消す'); }
@@ -472,7 +483,7 @@ $('soloBtn').addEventListener('click', () => startMode('solo'));
 $('cpuBtn').addEventListener('click', () => { audioInit(); se('ok'); $('menuMain').hidden = true; $('menuCpu').hidden = false; });
 $('cpuBack').addEventListener('click', () => { se('ok'); $('menuMain').hidden = false; $('menuCpu').hidden = true; });
 for (const b of document.querySelectorAll('[data-lv]')) b.addEventListener('click', () => { G.cpuLv = +b.dataset.lv; startMode('cpu'); });
-const LOG = [["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
+const LOG = [["v0.8", "2026-11-28", ["結果の画面から「積んだ塔を見る」で、塔ぜんぶを見られるように（上下にドラッグで動かせる）", "ひっかかりをさらに弱く（すべりにくさ 0.5・止まっているときの強さ 0.9）", "動物ごとに重さのちがいを入れた（おもい・ふつう・かるい。「つぎ」の下に表示）"]], ["v0.7", "2026-11-28", ["空を5段階に（青空→夕焼け→夜空→宇宙→虹）。3m・6m・10m・15m で変わる", "BGM も5段階に（宇宙は静かなキラキラ、虹はお祝い）", "高さの目もりを、どの空でも読めるように（白い文字にふち取り・m表示）", "対戦は一手15秒。0になったらその場で落ちる（残り5秒で知らせる）", "動物が浮いたまま止まる・傾いたまま固まるのを直した（積みやすさはほぼそのまま）"]], ["v0.6", "2026-11-28", ["ひとりで記録に挑戦・CPUと対戦・オンライン対戦の3つをメインに", "落ちていく動物がゆっくりすぎたのを直した（触れている間だけ揺れを止める）", "台から落ちたらすぐ勝負がつくように", "ひっかかりを少し弱く", "更新履歴を見られるように"]], ["v0.5", "2026-11-28", ["GitHub で公開。だれでもオンライン対戦できるように（公開の中継サーバー）"]], ["v0.4", "2026-11-28", ["オンライン対戦（部屋の番号で入る）", "画面を広く"]], ["v0.3", "2026-11-28", ["「回す」を押しているあいだ、なめらかに回るように"]], ["v0.2", "2026-11-28", ["名前を「ツもツも」に", "積みやすさを調整（揺れがすぐ止まる・台を広く）", "BGM を合成音で3段階に"]], ["v0.1", "2026-11-28", ["最初の版（この画面で2人で遊ぶ）"]]];
 $('logList').innerHTML = LOG.map(([v, d, items]) => `<div class="logv"><b>${v}</b><small>${d}</small><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('');
 $('logBtn').addEventListener('click', () => { se('ok'); $('log').classList.add('on'); });
 $('logClose').addEventListener('click', () => { se('ok'); $('log').classList.remove('on'); });
@@ -481,7 +492,17 @@ $('again').addEventListener('click', () => {
   if (G.mode === 'online') { onlineRematch(); return; }
   $('over').classList.remove('on'); newGame(G.mode);
 });
+function viewTower(on) {
+  G.viewing = on; G.viewPan = 0;
+  $('over').classList.toggle('on', !on); $('viewBar').hidden = !on;
+  for (const id of ['ctrl', 'next']) $(id).hidden = on;
+  if (!on) $('again').focus();
+}
+$('viewTower').addEventListener('click', () => { se('ok'); viewTower(true); });
+$('viewBack').addEventListener('click', () => { se('ok'); viewTower(false); });
+function endView() { if (G.viewing) { G.viewing = false; $('viewBar').hidden = true; for (const id of ['ctrl', 'next']) $(id).hidden = false; } }
 function toTitle() {
+  endView();
   $('over').classList.remove('on'); $('lobby').classList.remove('on'); $('title').classList.add('on');
   for (const id of ['hud', 'next', 'ctrl']) $(id).hidden = true;
   bgmStop(); G.state = 'title'; G.engine = null; G.bodies = []; G.mode = 'local';
@@ -674,6 +695,7 @@ function sameSt(a, b) { return a && b && keyOf(a) === keyOf(b) && a.cur === b.cu
 
 // ---- 盤面を使う ----
 function applySt(st) {
+  if (st.over === null && G.viewing) endView();
   if (O.st && (keyOf(st) < keyOf(O.st) || sameSt(st, O.st))) return;
   if (G.state === 'settle' && O.st && keyOf(st) === keyOf(O.st)) return; // 自分が動かしている途中
   O.st = st;
@@ -682,7 +704,7 @@ function applySt(st) {
   O.ownerSeat = owner(st);
   if (G.mode !== 'online' || G.state === 'title' || G.state === 'lobby') startOnlineScreen();
   G.cur = ANIMALS[st.cur]; G.nextA = ANIMALS[st.next];
-  $('nextImg').src = G.nextA.img;
+  setNext(G.nextA);
   G.height = -st.top; G.turns = st.n;
   if (st.n === 0) { bgmStop(); bgmStage(0); $('over').classList.remove('on'); }
   else bgmStage(stageOf(G.height));
@@ -955,10 +977,25 @@ function drawAnimal(a, x, y, ang, alpha = 1) {
   ctx.restore();
 }
 function draw() {
-  const viewH = H / S;
-  // カメラ：台が見えるところから、つり下げた動物が入るところまで
-  const want = Math.min(PLAT_TOP + 150 / S + 50 - viewH, (G.cur && G.state !== 'title' ? spawnY() - G.cur.radius - 90 : 0));
-  G.camTop += (want - G.camTop) * 0.08;
+  // 塔を見る：塔ぜんぶが入るように引いて、上下にドラッグで動かせる（D-25）
+  let zWant = 1, want;
+  if (G.viewing) {
+    const top = towerTop() - 70, bottom = PLAT_TOP + CFG.platH + 30;
+    zWant = Math.max(0.25, Math.min(1, (H - 150) / ((bottom - top) * S)));
+  }
+  G.zoom += (zWant - G.zoom) * 0.12;
+  const Se = S * G.zoom, viewH = H / Se;
+  if (G.viewing) {
+    const top = towerTop() - 70, bottom = PLAT_TOP + CFG.platH + 30;
+    const base = bottom - viewH + 110 / Se;               // 台が下のボタンにかからない位置
+    const minTop = Math.min(base, top - 60 / Se);
+    G.viewPan = Math.max(minTop - base, Math.min(0, G.viewPan));
+    want = base + G.viewPan;
+  } else {
+    // カメラ：台が見えるところから、つり下げた動物が入るところまで
+    want = Math.min(PLAT_TOP + 150 / S + 50 - viewH, (G.cur && G.state !== 'title' ? spawnY() - G.cur.radius - 90 : 0));
+  }
+  G.camTop += (want - G.camTop) * (G.viewing ? 0.2 : 0.08);
   const h = Math.max(0, PLAT_TOP - G.camTop - viewH * 0.5);
   const sky = skyAt(G.state === 'title' ? 0 : Math.max(G.height, h * 0.6));
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -975,7 +1012,7 @@ function draw() {
     cols.forEach((c, j) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(W / 2, H * 1.05, W * .9 - j * ctx.lineWidth, Math.PI, 0); ctx.stroke(); });
     ctx.globalAlpha = 1;
   }
-  ctx.setTransform(DPR * S, 0, 0, DPR * S, 0, -G.camTop * S * DPR);
+  ctx.setTransform(DPR * Se, 0, 0, DPR * Se, DPR * (W / 2 - PLAT_X * Se), -G.camTop * Se * DPR);
   // 目もり（50cm ごと）
   ctx.font = '900 13px "Zen Maru Gothic",sans-serif'; ctx.lineJoin = 'round';
   for (let y = PLAT_TOP - 100; y > G.camTop - 10; y -= 100) {
@@ -1006,7 +1043,7 @@ function draw() {
     drawAnimal(G.cur, O.aim.x, y, O.aimShown);
   }
   // つり下げている動物
-  if ((G.state === 'aim' || G.state === 'cpu') && G.cur) {
+  if ((G.state === 'aim' || G.state === 'cpu') && G.cur && !G.viewing) {
     G.shownAngle += (G.angle - G.shownAngle) * 0.35;
     const y = spawnY();
     ctx.strokeStyle = (G.mode === 'online' ? O.seat : G.player) ? 'rgba(47,111,196,.7)' : 'rgba(224,86,58,.75)'; ctx.lineWidth = 3; ctx.setLineDash([8, 10]);
